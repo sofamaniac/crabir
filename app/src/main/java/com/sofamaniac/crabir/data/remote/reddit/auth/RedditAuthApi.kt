@@ -77,3 +77,9 @@ fun getAuthorizationHeader(context: Context): String {
         )
     }
 }
+
+fun getUserAgent(context: Context): String {
+    return runBlocking {
+        context.apiSettingsDataStore.data.first().userAgent
+    }
+}

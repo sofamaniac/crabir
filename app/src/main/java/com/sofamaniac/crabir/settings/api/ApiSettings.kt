@@ -14,6 +14,7 @@ import kotlinx.serialization.Serializable
 data class ApiSettings(
     val redditClientId: String? = "yH0aTnJEt6qUgGn835B4vg",
     val redditRedirectUri: String? = "redreader://rr_oauth_redir",
+    val userAgent: String = "org.quantumbadger.redreader/1.25.2",
 ) {
     val isConfigured: Boolean get() = !redditClientId.isNullOrBlank() && !redditRedirectUri.isNullOrBlank()
 }

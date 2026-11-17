@@ -36,7 +36,8 @@ class RedditAuthenticator(
     private val activeAccount: Flow<RedditAccount> = accountsStorage.activeAccount
 
     override fun intercept(chain: Interceptor.Chain): Response {
-        val request = chain.request()
+        val userAgent = getUserAgent(context)
+        val request = chain.request().newBuilder().header("User-Agent", userAgent).build()
         val overrideAccount = request.tag(RedditAccount::class.java)
         val activeAccount = overrideAccount ?: runBlocking { activeAccount.first() }
 
