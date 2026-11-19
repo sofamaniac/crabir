@@ -50,7 +50,9 @@ class SubredditViewModel(
 
     fun subscribe() {
         viewModelScope.launch {
-            repository.subscribe()
+            val info = _info.value
+            if (info == null) return@launch
+            repository.subscribe(info.name)
             _info.value = repository.getInfo()
             updateData(_info.value)
         }
@@ -58,7 +60,9 @@ class SubredditViewModel(
 
     fun unsubscribe() {
         viewModelScope.launch {
-            repository.unsubscribe()
+            val info = _info.value
+            if (info == null) return@launch
+            repository.unsubscribe(info.name)
             _info.value = repository.getInfo()
             updateData(_info.value)
         }
@@ -66,7 +70,9 @@ class SubredditViewModel(
 
     fun favorite(favorite: Boolean) {
         viewModelScope.launch {
-            repository.favorite(favorite)
+            val info = _info.value
+            if (info == null) return@launch
+            repository.favorite(favorite, info.displayName)
             _info.value = repository.getInfo()
             updateData(_info.value)
         }

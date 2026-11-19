@@ -4,6 +4,7 @@
 
 package com.sofamaniac.crabir.domain.repository.feed
 
+import android.util.Log
 import androidx.paging.PagingSource
 import com.sofamaniac.crabir.data.local.dao.MultiDao
 import com.sofamaniac.crabir.data.local.dao.SubredditDao
@@ -38,7 +39,7 @@ class SubredditPostsRepository(
             api.getSubInfo(sub).map { res ->
                 SubredditDTOMapper.map(res.data)
             }.getOrNull()
-        }
+        }.also { info = it }
     }
 
     /**
@@ -48,22 +49,22 @@ class SubredditPostsRepository(
         currentSubreddit = subreddit
     }
 
-    suspend fun subscribe(): Result<Unit> {
-        val subreddit = info ?: return Result.failure(Exception("No info for subreddit"))
-        val res = api.subscribe(SubscribeAction.SUBSCRIBE, subreddit.name)
+    private suspend fun subscribe(action: SubscribeAction, name: Fullname): Result<Unit> {
+        Log.v("SubredditPostsRepository", "$action to $currentSubreddit")
+        val res = api.subscribe(action, name)
         return res
     }
 
-    suspend fun unsubscribe(): Result<Unit> {
-        val subreddit = info ?: return Result.failure(Exception("No info for subreddit"))
-        val res = api.subscribe(SubscribeAction.UNSUBSCRIBE, subreddit.name)
-        return res
+    suspend fun subscribe(name: Fullname): Result<Unit> {
+        return subscribe(SubscribeAction.SUBSCRIBE, name)
     }
 
-    suspend fun favorite(favorite: Boolean): Result<Unit> {
-        val subreddit = info ?: return Result.failure(Exception("No info for subreddit"))
-        val res = api.favorite(subreddit.displayName, favorite)
-        return res
+    suspend fun unsubscribe(name: Fullname): Result<Unit> {
+        return subscribe(SubscribeAction.UNSUBSCRIBE, name)
+    }
+
+    suspend fun favorite(favorite: Boolean, displayName: String): Result<Unit> {
+        return api.favorite(displayName, favorite)
     }
 
     override suspend fun getThings(
