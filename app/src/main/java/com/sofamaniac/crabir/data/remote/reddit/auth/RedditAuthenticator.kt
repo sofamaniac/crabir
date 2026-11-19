@@ -46,7 +46,7 @@ class RedditAuthenticator(
             Log.w("RedditAuthenticator", "Non oauth endpoint (${request.url})")
             val authorizationHeader = getAuthorizationHeader(context)
             val request =
-                chain.request().newBuilder().header("Authorization", authorizationHeader).build()
+                request.newBuilder().header("Authorization", authorizationHeader).build()
             return chain.proceed(request)
         } else if (activeAccount.auth.accessToken == null) {
             Log.e("RedditAuthenticator", "No access token found")
