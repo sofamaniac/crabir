@@ -206,4 +206,9 @@ class AccountsRepository(
             Log.e("LoginViewModel", "Failed to get identity:", it)
         }
     }
+
+    suspend fun removeAll() {
+        initialized = false
+        accountsStorage.clearAll()
+    }
 }

@@ -14,28 +14,34 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.sofamaniac.crabir.AccountConfigurationViewModel
 import com.sofamaniac.crabir.R
-import com.sofamaniac.crabir.navigation.LocalNavController
 import com.sofamaniac.crabir.ui.components.BackButton
 import com.sofamaniac.crabir.ui.components.ThemedCard
+import com.sofamaniac.crabir.ui.components.ThemedDialog
 import kotlinx.coroutines.launch
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun ApiSettingsPage(navigateBack: () -> Unit) {
+fun ApiSettingsPage(
+    navigateBack: () -> Unit,
+    accountConfigurationViewModel: AccountConfigurationViewModel = koinViewModel(),
+) {
     val context = LocalContext.current
     val datastore = remember(context) { context.apiSettingsDataStore }
     val apiSettingsOpt by datastore.data.collectAsState(
         initial = null,
     )
     val scope = rememberCoroutineScope()
-    val navController = LocalNavController.current
     fun update(transform: (ApiSettings) -> ApiSettings) {
         scope.launch {
             datastore.updateData(transform)
@@ -45,6 +51,7 @@ fun ApiSettingsPage(navigateBack: () -> Unit) {
         return
     }
     val apiSettings = apiSettingsOpt!!
+    var showWarningDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -57,10 +64,10 @@ fun ApiSettingsPage(navigateBack: () -> Unit) {
                 })
         }
     ) { innerPadding ->
+        val clientIdState =
+            rememberTextFieldState(initialText = apiSettings.redditClientId ?: "")
         LazyColumn(modifier = Modifier.padding(innerPadding)) {
             item {
-                val clientIdState =
-                    rememberTextFieldState(initialText = apiSettings.redditClientId ?: "")
                 val redirectUriState =
                     rememberTextFieldState(initialText = apiSettings.redditRedirectUri ?: "")
                 ThemedCard(modifier = Modifier.fillMaxWidth()) {
@@ -82,11 +89,7 @@ fun ApiSettingsPage(navigateBack: () -> Unit) {
                         TextButton(
                             enabled = enabled,
                             onClick = {
-                                update {
-                                    it.copy(
-                                        redditClientId = clientIdState.text.toString().trim()
-                                    )
-                                }
+                                showWarningDialog = true
                             }) {
                             Text(stringResource(R.string.save))
                         }
@@ -117,6 +120,32 @@ fun ApiSettingsPage(navigateBack: () -> Unit) {
                         }
                     }
                 }
+            }
+        }
+        if (showWarningDialog) {
+            ThemedDialog(
+                onDismissRequest = { showWarningDialog = false },
+                cancel = {
+                    TextButton(onClick = {
+                        showWarningDialog = false
+                    }) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                },
+                confirm = {
+                    TextButton(onClick = {
+                        showWarningDialog = false
+                        update {
+                            it.copy(
+                                redditClientId = clientIdState.text.toString().trim()
+                            )
+                        }
+                        accountConfigurationViewModel.removeAll()
+                    }) {
+                        Text(stringResource(R.string._continue))
+                    }
+                }) {
+                Text("Changing the client ID will remove all connected accounts")
             }
         }
     }

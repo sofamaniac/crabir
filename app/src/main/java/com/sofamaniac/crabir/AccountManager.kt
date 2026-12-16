@@ -42,6 +42,12 @@ class AccountConfigurationViewModel(private val manager: AccountsRepository) : V
         }
     }
 
+    fun removeAll() {
+        viewModelScope.launch {
+            manager.removeAll()
+        }
+    }
+
     init {
         viewModelScope.launch {
             manager.initialize { err ->
