@@ -70,7 +70,7 @@ fun ThemeEditor(navigateBack: () -> Unit) {
         val newTheme = theme.updateFieldValue(field, color)
         scope.launch {
             themeDataStore.updateData {
-                if (themeSettings.mode == ThemeMode.Dark) {
+                if (mode == ThemeMode.Dark) {
                     themeSettings.copy(dark = newTheme)
                 } else {
                     themeSettings.copy(light = newTheme)
