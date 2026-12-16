@@ -11,7 +11,7 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface SearchAPI {
-    @GET("/r/{subreddit}/search.json")
+    @GET("{subreddit}/search.json")
     suspend fun search(
         @Path("subreddit") subreddit: String = "",
         @Query("restrict_sr") restrictSubreddit: Boolean = true,

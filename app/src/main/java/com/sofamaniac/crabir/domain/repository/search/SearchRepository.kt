@@ -42,15 +42,24 @@ class PostSearchRepository(
                 null
             )
         } else {
+            val subreddit = if (params.subreddit != null) {
+                if (params.subreddit.startsWith("/r/")) {
+                    params.subreddit
+                } else {
+                    "/r/${params.subreddit}"
+                }
+            } else {
+                ""
+            }
             return makeRequest {
                 api.search(
-                    subreddit = params.subreddit ?: "all",
+                    subreddit = subreddit,
                     restrictSubreddit = params.restrictSubreddit,
                     query = params.query,
                     sort = params.sort,
                     timeframe = params.timeframe,
                     after = after,
-                    type = "link"
+                    type = params.type,
                 )
             }
         }
