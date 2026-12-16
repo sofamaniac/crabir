@@ -8,6 +8,7 @@
 
 package com.sofamaniac.crabir.ui.subredditList
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import com.sofamaniac.crabir.R
 import com.sofamaniac.crabir.data.remote.dto.subreddit.SubredditDTOMapper
 import com.sofamaniac.crabir.navigation.LocalNavController
+import com.sofamaniac.crabir.navigation.routes.SubredditRoute
 import com.sofamaniac.crabir.ui.components.BackButton
 import org.koin.androidx.compose.koinViewModel
 
@@ -80,6 +82,7 @@ fun SubredditListViewer(
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
     val listState = rememberLazyListState()
     val filter by viewModel.filter.collectAsState()
+    val navController = LocalNavController.current
 
     Scaffold(topBar = { TopBar(scrollBehavior, filter, viewModel::setFilter) }) { innerPadding ->
         PullToRefreshBox(
@@ -99,7 +102,9 @@ fun SubredditListViewer(
             ) {
                 items(count = subscriptions.size) { index ->
                     val subreddit = SubredditDTOMapper.map(subscriptions[index].data)
-                    Tile(subreddit)
+                    Tile(subreddit, modifier = Modifier.clickable {
+                        navController?.navigate(SubredditRoute(subreddit.displayNamePrefixed))
+                    })
                     HorizontalDivider()
                 }
             }
