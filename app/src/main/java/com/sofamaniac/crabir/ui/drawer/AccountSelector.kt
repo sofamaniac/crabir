@@ -109,20 +109,22 @@ fun AccountSelector(
                         showWarningDialog = true
                     }
                 )
-                NavigationDrawerItem(
-                    icon = {
-                        Icon(
-                            Icons.AutoMirrored.Filled.Logout,
-                            contentDescription = null,
-                            modifier = iconModifier
-                        )
-                    },
-                    label = { Text(stringResource(R.string.logout)) },
-                    selected = false,
-                    onClick = {
-                        viewModel.logout()
-                    }
-                )
+                if (!activeAccount.isAnonymous()) {
+                    NavigationDrawerItem(
+                        icon = {
+                            Icon(
+                                Icons.AutoMirrored.Filled.Logout,
+                                contentDescription = null,
+                                modifier = iconModifier
+                            )
+                        },
+                        label = { Text(stringResource(R.string.logout)) },
+                        selected = false,
+                        onClick = {
+                            viewModel.logout()
+                        }
+                    )
+                }
             }
         }
     }
