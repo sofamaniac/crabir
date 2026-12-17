@@ -166,6 +166,7 @@ class RedditAnnotatorSettings(
     override val annotator: MarkdownAnnotator,
     override val referenceLinkHandler: ReferenceLinkHandler? = null,
     override val linkInteractionListener: LinkInteractionListener? = null,
+    override val highlightSpanStyle: SpanStyle = SpanStyle(),
 ) : AnnotatorSettings
 
 internal fun ASTNode.isInCode(): Boolean {

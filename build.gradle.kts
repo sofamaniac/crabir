@@ -9,8 +9,8 @@ plugins {
     alias(libs.plugins.mikepenz.aboutlibraries) apply false
     alias(libs.plugins.mikepenz.aboutlibraries.android) apply false
     alias(libs.plugins.jetbrains.kotlin.serialization) apply false
-    id("com.google.devtools.ksp") version "2.3.2"
-    id("androidx.room") version "2.8.4" apply false
+    id("com.google.devtools.ksp") version "2.3.16"
+    id("androidx.room") version "2.8.5" apply false
     alias(libs.plugins.jetbrains.kotlin.jvm) apply false
     alias(libs.plugins.detekt)
 }
