@@ -51,13 +51,18 @@ class PostSearchRepository(
             } else {
                 ""
             }
+            val timeframe = if (!params.sort.isTimeframe) {
+                null
+            } else {
+                params.timeframe
+            }
             return makeRequest {
                 api.search(
                     subreddit = subreddit,
                     restrictSubreddit = params.restrictSubreddit,
                     query = params.query,
                     sort = params.sort,
-                    timeframe = params.timeframe,
+                    timeframe = timeframe,
                     after = after,
                     type = params.type,
                 )

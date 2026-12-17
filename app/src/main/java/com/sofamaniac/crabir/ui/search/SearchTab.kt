@@ -429,6 +429,16 @@ fun SearchSettings(viewModel: PostSearchViewModel) {
             onOptionSelected = viewModel::setSort,
             headlineContent = { Text(stringResource(R.string.sort)) }
         )
+        if (params.sort.isTimeframe) {
+            ListSelector(
+                Timeframe.entries,
+                params.timeframe,
+                onOptionSelected = viewModel::setTimeframe,
+                headlineContent = {
+                    Text(stringResource(R.string.timeframe))
+                }
+            )
+        }
         if (params.subreddit != null) {
             ListItem(
                 modifier = Modifier.clickable {

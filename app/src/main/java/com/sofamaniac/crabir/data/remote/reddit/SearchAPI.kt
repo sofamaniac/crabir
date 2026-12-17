@@ -13,7 +13,7 @@ import retrofit2.http.Query
 interface SearchAPI {
     @GET("{subreddit}/search.json")
     suspend fun search(
-        @Path("subreddit") subreddit: String = "",
+        @Path("subreddit", encoded = true) subreddit: String = "",
         @Query("restrict_sr") restrictSubreddit: Boolean = true,
         @Query("q") query: String,
         @Query("sort") sort: SearchSort = PostSearchSort.Relevance,
@@ -76,13 +76,13 @@ enum class PostSearchSort : SearchSort {
     },
     Hot {
         override val representation: Int = R.string.SortHot
+        override val isTimeframe: Boolean = false
     },
     Comments {
         override val representation: Int = R.string.SortComments
     },
     Top {
         override val representation: Int = R.string.SortTop
-        override val isTimeframe: Boolean = false
     },
     New {
         override val representation: Int = R.string.SortNew

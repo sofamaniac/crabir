@@ -157,9 +157,16 @@ class PostSearchViewModel(
         refresh()
     }
 
-    fun setSort(sort: PostSearchSort, timeframe: Timeframe? = null) {
+    fun setSort(sort: PostSearchSort) {
         paramsState.update {
-            it.copy(sort = sort, timeframe = timeframe)
+            it.copy(sort = sort)
+        }
+        refresh()
+    }
+
+    fun setTimeframe(timeframe: Timeframe) {
+        paramsState.update {
+            it.copy(timeframe = timeframe)
         }
         refresh()
     }

@@ -12,7 +12,7 @@ data class PostSearchParams(
     /** Either "link", "sr", or "user" */
     val type: String,
     val sort: PostSearchSort,
-    val timeframe: Timeframe? = null,
+    val timeframe: Timeframe = Timeframe.All,
 ) : SearchParams<PostSearchParams> {
     override fun copy(query: String): PostSearchParams {
         return copy(query = query, type = type)
