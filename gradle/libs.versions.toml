@@ -31,6 +31,7 @@ koin-plugin = "1.1.0"
 detekt = "2.0.0-alpha.6"
 documentfile = "1.1.0"
 workRuntimeKtx = "2.11.2"
+mappie = "2.4.10-2.4.3"
 
 [libraries]
 androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
@@ -71,7 +72,7 @@ landscapist-image-gallery = { module = "com.github.skydoves:landscapist-image-ga
 landscapist-zoomable = { module = "com.github.skydoves:landscapist-zoomable", version.ref = "landscapistVersion" }
 landscapist-transformation = { module = "com.github.skydoves:landscapist-transformation", version.ref = "landscapistVersion" }
 lint-api = { module = "com.android.tools.lint:lint-api", version.ref = "lintApi" }
-mappie-api = { module = "tech.mappie:mappie-api", version = "2.4.10-2.4.3" }
+mappie-api = { module = "tech.mappie:mappie-api", version.ref = "mappie" }
 markdown = { module = "org.jetbrains:markdown", version.ref = "markdownVersion" }
 multiplatform-markdown-renderer = { module = "com.mikepenz:multiplatform-markdown-renderer", version.ref = "multiplatformMarkdownRenderer" }
 multiplatform-markdown-renderer-coil3 = { module = "com.mikepenz:multiplatform-markdown-renderer-coil3", version.ref = "multiplatformMarkdownRenderer" }
@@ -109,3 +110,4 @@ jetbrains-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin"
 jetbrains-kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 koin-compiler = { id = "io.insert-koin.compiler.plugin", version.ref = "koin-plugin" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
+mappie = { id = "tech.mappie.plugin", version.ref = "mappie" }

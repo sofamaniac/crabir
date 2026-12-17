@@ -14,8 +14,8 @@ plugins {
     alias(libs.plugins.mikepenz.aboutlibraries)
     alias(libs.plugins.mikepenz.aboutlibraries.android)
     alias(libs.plugins.koin.compiler)
+    alias(libs.plugins.mappie) apply true
     id("com.google.devtools.ksp")
-    id("tech.mappie.plugin")
     id("androidx.room")
     id("kotlin-parcelize")
     alias(libs.plugins.detekt)
