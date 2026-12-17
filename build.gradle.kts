@@ -27,7 +27,7 @@ dependencyAnalysis {
 
 
 detekt {
-    toolVersion = "2.0.0-alpha.6"
+    toolVersion = "2.0.0-alpha.8"
     config.setFrom(rootProject.file("config/detekt/detekt.yml"))
     buildUponDefaultConfig = true
 }

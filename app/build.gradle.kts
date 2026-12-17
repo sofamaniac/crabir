@@ -52,13 +52,6 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
-    //    compileOptions {
-    //        sourceCompatibility = JavaVersion.VERSION_21
-    //        targetCompatibility = JavaVersion.VERSION_21
-    //    }
-    //    kotlinOptions {
-    //        jvmTarget = "21"
-    //    }
 
     buildFeatures {
         compose = true
@@ -78,9 +71,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-    //    kotlinOptions {
-    //        jvmTarget = "11"
-    //    }
 }
 
 room {
@@ -101,14 +91,14 @@ aboutLibraries {
     }
 }
 
-detekt {
-    config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
-    buildUponDefaultConfig = true
-}
+//detekt {
+//    config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
+//    buildUponDefaultConfig = true
+//}
 // Remove this block if you don't want to run detekt on every build
-tasks.preBuild {
-    dependsOn(tasks.detekt)
-}
+//tasks.preBuild {
+//    dependsOn(tasks.detekt)
+//}
 
 dependencies {
 

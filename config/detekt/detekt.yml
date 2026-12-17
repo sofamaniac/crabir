@@ -7,7 +7,7 @@ config:
 
 processors:
   active: true
-  exclude:
+  exclude: [ ]
   # - 'KtFileCountProcessor'
   # - 'PackageCountProcessor'
   # - 'ClassCountProcessor'
@@ -89,7 +89,6 @@ complexity:
     ignoreOverloaded: false
   CyclomaticComplexMethod:
     active: true
-    severity: warning
     allowedComplexity: 14
     ignoreSingleWhenExpression: false
     ignoreSimpleWhenEntries: false
