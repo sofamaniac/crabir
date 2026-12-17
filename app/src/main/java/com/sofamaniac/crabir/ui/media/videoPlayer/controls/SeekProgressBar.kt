@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -66,27 +68,28 @@ private fun ProgressSlider(
     ProgressIndicator(player, totalTickCount = sliderWidthPx, scope) {
         var isDragging by remember { mutableStateOf(false) }
         var seekPosition by remember { mutableFloatStateOf(0f) }
-
-        Slider(
+        val state = rememberSliderState(
             value = if (isDragging) seekPosition else currentPositionProgress,
+            steps = 0,
+            trackRange = 0f..1f
+        )
+        LaunchedEffect(currentPositionProgress) {
+            state.value = if (isDragging) seekPosition else currentPositionProgress
+        }
+        Slider(
+            state = state,
             onValueChange = {
                 isDragging = true
                 seekPosition = it
                 onValueChange?.invoke(it)
             },
+            modifier = modifier.onSizeChanged { (w, _) -> sliderWidthPx = w },
+            enabled = changingProgressEnabled,
             onValueChangeFinished = {
                 updateCurrentPositionProgress(seekPosition)
                 isDragging = false
                 onValueChangeFinished?.invoke()
             },
-            // Beware the order: This measurement will happen first and it is unaware of any final size
-            // changes made by the subsequent modifier of Material3 Slider. This means that the correct
-            // number of pixels will be fed into ProgressStateWithTickCount class because those pixels
-            // will actually represent the visible and draggable Track. The final size of ProgressSlider
-            // might end up larger due to application of padding (minimumInteractiveComponentSize), but
-            // that should not affect the position update interval.
-            modifier = modifier.onSizeChanged { (w, _) -> sliderWidthPx = w },
-            enabled = changingProgressEnabled,
             colors = colors,
             interactionSource = interactionSource,
             track = { sliderState ->

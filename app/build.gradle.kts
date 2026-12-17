@@ -27,6 +27,7 @@ android {
         generateLocaleConfig = true
     }
     compileSdk = 37
+    compileSdkMinor = 1
     defaultConfig {
         applicationId = "com.sofamaniac.crabir"
         // Cannot run on < 26 because of formatElapsedTimeLocalized
