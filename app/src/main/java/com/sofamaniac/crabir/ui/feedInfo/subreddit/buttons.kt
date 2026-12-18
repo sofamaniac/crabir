@@ -17,7 +17,9 @@ import com.sofamaniac.crabir.R
 fun SubscribeButton(isSubscriber: Boolean, onClick: () -> Unit = {}) {
     OutlinedButton(onClick = onClick) {
         val icon = if (isSubscriber) Icons.Default.CheckCircle else null
-        val text = if (isSubscriber) "Joined" else "Subscribe"
+        val text = stringResource(
+            if (isSubscriber) R.string.subreddit_joined else R.string.subreddit_subscribe
+        )
         if (icon != null) {
             Icon(icon, contentDescription = null)
         }
