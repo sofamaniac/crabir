@@ -244,10 +244,13 @@ class MediaDownloadWorker(context: Context, params: WorkerParameters) :
     }
 
     override suspend fun doWork(): Result {
-        val url = inputData.getString(KEY_URL) ?: return Result.failure()
-        val filename = inputData.getString(KEY_FILENAME) ?: return Result.failure()
+        val url = inputData.getString(KEY_URL)
+        val filename = inputData.getString(KEY_FILENAME)
         val folder = inputData.getString(KEY_FOLDER)
-        val workId = UUID.fromString(inputData.getString(KEY_ID)) ?: return Result.failure()
+        val workId = UUID.fromString(inputData.getString(KEY_ID))
+        if (url == null || filename == null || workId == null) {
+            return Result.failure()
+        }
         val hasPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             ActivityCompat.checkSelfPermission(
                 applicationContext,

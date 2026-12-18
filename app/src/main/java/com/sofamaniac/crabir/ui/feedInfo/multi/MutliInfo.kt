@@ -79,7 +79,9 @@ fun MultiInfo(
                         Text(subreddit.data.displayNamePrefixed)
                     },
                     trailingContent = {
-                        IconButton(onClick = { navController?.navigate(SubredditInfoRoute(subreddit.data.displayNamePrefixed)) }) {
+                        IconButton(onClick = {
+                            navController?.navigate(SubredditInfoRoute(subreddit.data.displayNamePrefixed))
+                        }) {
                             Icon(
                                 Icons.Outlined.Info,
                                 contentDescription = "Info about ${subreddit.data.displayName}"

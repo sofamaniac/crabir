@@ -22,6 +22,7 @@ import com.sofamaniac.crabir.settings.post.rememberPostsSettings
 import com.sofamaniac.crabir.settings.views.rememberViewSettings
 
 @Composable
+@Suppress("ReturnCount")
 fun ConfigureSettings(content: @Composable () -> Unit) {
     val postSettings = rememberPostsSettings() ?: return
     val filtersSettings = rememberFiltersSettings() ?: return

@@ -91,14 +91,14 @@ aboutLibraries {
     }
 }
 
-//detekt {
-//    config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
-//    buildUponDefaultConfig = true
-//}
+detekt {
+    config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
+    buildUponDefaultConfig = true
+}
 // Remove this block if you don't want to run detekt on every build
-//tasks.preBuild {
-//    dependsOn(tasks.detekt)
-//}
+tasks.preBuild {
+    dependsOn(tasks.detekt)
+}
 
 dependencies {
 

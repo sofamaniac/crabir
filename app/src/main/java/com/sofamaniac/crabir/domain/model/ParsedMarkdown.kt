@@ -18,7 +18,7 @@ value class ParsedMarkdown private constructor(val markdown: String) {
 
 /** Convert links of the form `https://reddit.com/link/{POSTID}/video/{VIDEOID}/player to a direct to the video. */
 private fun String.convertRedditVideoLink(): String {
-    val redditLinkPattern = Regex("https://reddit\\.com/link/\\w+/video/(\\w+)/player")
+    val redditLinkPattern = Regex("""https://reddit\.com/link/\w+/video/(\w+)/player""")
     return redditLinkPattern.replace(this) { matchResult ->
         "![\uE000](https://v.redd.it/${matchResult.groupValues[1]})"
     }
@@ -29,7 +29,7 @@ private fun String.convertRedditPreviewLinks(mediaMetadata: Map<String, MediaMet
     val redditPreviewPatternAltText = Regex(
         """\[(.*)]\((https://preview\.redd\.it/[^\s)]+)\)"""
     )
-    val redditPreviewPattern = Regex("(?<!\\S)(https://preview\\.redd\\.it/[^\\s)]+)")
+    val redditPreviewPattern = Regex("""(?<!\S)(https://preview\.redd\.it/[^\s)]+)""")
 
     val s = redditPreviewPatternAltText.replace(this) { matchResult ->
         val altText = matchResult.groupValues[1]
@@ -60,7 +60,7 @@ private fun String.convertRedditPreviewLinks(mediaMetadata: Map<String, MediaMet
  * Convert reddit relative links (r/..., u/...) to full links
  */
 private fun String.extractRedditLinks(): String {
-    val redditLinksPattern = Regex("(\\p{Punct}|\\s)?/?([ru]/\\w{2,24}/?)")
+    val redditLinksPattern = Regex("""(\p{Punct}|\s)?/?([ru]/\w{2,24}/?)""")
     val res = redditLinksPattern.replace(this) { matchResult ->
         val prefix = matchResult.groupValues[1]
         val dest = matchResult.groupValues[2]
@@ -73,7 +73,7 @@ private fun String.extractRedditLinks(): String {
  * @param toImage when set to true convert GIFs to Markdown images otherwise convert to link
  */
 private fun String.convertGiphy(): String {
-    val giphyPatter = Regex("!\\[gif]\\(giphy\\|(.*)\\)")
+    val giphyPatter = Regex("""!\[gif]\(giphy\|(.*)\)""")
     return giphyPatter.replace(this) { matchResult ->
         val id = matchResult.groupValues[1].split("|").first()
         "![https://giphy.com/gifs/${id}](https://media.giphy.com/media/${id}/giphy.gif)"
