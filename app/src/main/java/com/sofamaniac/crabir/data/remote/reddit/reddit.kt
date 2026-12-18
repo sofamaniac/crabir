@@ -9,9 +9,6 @@
 package com.sofamaniac.crabir.data.remote.reddit
 
 import com.sofamaniac.crabir.data.remote.dto.LinkFlairRichtext
-import com.sofamaniac.crabir.data.remote.dto.Thing
-import com.sofamaniac.crabir.data.remote.dto.Thing.Listing
-import com.sofamaniac.crabir.data.remote.dto.Thing.Post
 import com.sofamaniac.crabir.data.remote.reddit.auth.RedditAuthApi
 import com.sofamaniac.crabir.domain.model.Fullname
 import kotlinx.serialization.SerialName
@@ -21,9 +18,6 @@ import retrofit2.http.FormUrlEncoded
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
-import retrofit2.http.Query
-import com.sofamaniac.crabir.data.remote.dto.Timeframe as PostTimeframe
-import com.sofamaniac.crabir.data.remote.dto.post.Sort as PostSort
 
 internal const val API_LIMIT = 100
 
@@ -34,35 +28,13 @@ interface RedditAPIService :
     VotableAPI,
     PostAPI,
     SubredditAPI,
+    MultiAPI,
     RedditAuthApi,
     UserAPI,
     SearchAPI,
     ThreadAPI,
     InboxAPI,
     DraftAPI {
-
-
-    /** Get the list of multis the user is subscribed to. */
-    @GET("/api/multi/mine.json?raw_json=1")
-    suspend fun getMultireddits(
-        @Query("expand_srs") expandSrs: Boolean = true,
-    ): Result<List<Thing.Multi>>
-
-    /** Get the post of a given multi.
-     *
-     * @param path The permalink of the multi
-     * */
-    @GET("{path}/{sort}.json")
-    suspend fun getMultireddit(
-        @Path("path", encoded = true) path: String,
-        @Path("sort") sort: PostSort = PostSort.Best,
-        @Query("after") after: Fullname? = null,
-        @Query("before") before: String? = null,
-        @Query("count") count: Int = 0,
-        @Query("limit") limit: Int = API_LIMIT,
-        @Query("t") timeframe: PostTimeframe? = null,
-        @Query("sr_detail") srDetail: Boolean = true,
-    ): Result<Listing<Post>>
 
 
     /** Get the list of flair for a given subreddit.

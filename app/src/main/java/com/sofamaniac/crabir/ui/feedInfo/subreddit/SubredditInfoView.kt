@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,6 +35,7 @@ import com.sofamaniac.crabir.navigation.LocalNavController
 import com.sofamaniac.crabir.navigation.routes.SearchRoute
 import com.sofamaniac.crabir.ui.components.BackButton
 import com.sofamaniac.crabir.ui.components.SubredditIcon
+import com.sofamaniac.crabir.ui.postFeed.subreddit.SubredditActions
 import com.sofamaniac.crabir.ui.richtext.Richtext
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -65,7 +65,7 @@ fun SubredditInfoViewScaffold(
             }
         }, favorite = { isFav ->
             viewModel.favorite(!isFav)
-        })
+        }, viewModel)
     }
 }
 
@@ -98,6 +98,7 @@ fun SubredditInfoView(
     modifier: Modifier = Modifier,
     subscribe: (isSub: Boolean) -> Unit,
     favorite: (isFavorite: Boolean) -> Unit,
+    actions: SubredditActions,
 ) {
     LazyColumn(modifier = modifier.background(LocalTheme.current.cardBackground)) {
         item {
@@ -137,9 +138,7 @@ fun SubredditInfoView(
                 FavoriteButton(info.userHasFavorited) {
                     favorite(info.userHasFavorited)
                 }
-                IconButton(onClick = {}) {
-                    Icon(Icons.Default.MoreVert, contentDescription = null)
-                }
+                MoreOptionButton(actions)
             }
         }
         item {

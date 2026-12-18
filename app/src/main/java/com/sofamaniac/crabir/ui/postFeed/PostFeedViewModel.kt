@@ -17,7 +17,6 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.filter
-import com.sofamaniac.crabir.data.local.dao.CommunityDao
 import com.sofamaniac.crabir.data.local.dao.VisitedPostsDao
 import com.sofamaniac.crabir.data.local.entities.CommunityViewEntity
 import com.sofamaniac.crabir.data.remote.dto.Timeframe
@@ -27,6 +26,7 @@ import com.sofamaniac.crabir.domain.model.Fullname
 import com.sofamaniac.crabir.domain.model.votable.VotableData
 import com.sofamaniac.crabir.domain.model.votable.post.DUMMY_POST
 import com.sofamaniac.crabir.domain.model.votable.post.PostData
+import com.sofamaniac.crabir.domain.repository.CommunityCache
 import com.sofamaniac.crabir.domain.repository.feed.FeedParams
 import com.sofamaniac.crabir.domain.repository.feed.FeedSource
 import com.sofamaniac.crabir.domain.repository.feed.PostFeedRepository
@@ -88,7 +88,7 @@ object FeedViewModelInterfacePreview : FeedViewModelInterface<PostData> {
 abstract class PostFeedViewModel<T : CommunityData>(
     private val repository: PostFeedRepository<FeedParams>,
     visitedPostsDao: VisitedPostsDao,
-    private val communityRepository: CommunityDao<T>,
+    private val communityRepository: CommunityCache<T>,
     initialSort: Sort,
     initialTimeframe: Timeframe?,
 ) : ViewModel(), FeedViewModelInterface<PostData> {
@@ -153,7 +153,7 @@ abstract class PostFeedViewModel<T : CommunityData>(
         Log.d("PostFeedViewModel", "updateData: $data")
         if (data == null) return
         viewModelScope.launch(Dispatchers.IO) {
-            communityRepository.upsert(data)
+            communityRepository.update(data)
         }
     }
 

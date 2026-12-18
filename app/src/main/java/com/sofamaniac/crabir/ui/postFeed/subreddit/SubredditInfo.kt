@@ -26,14 +26,26 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.sofamaniac.crabir.LocalTheme
+import com.sofamaniac.crabir.data.remote.dto.Thing
 import com.sofamaniac.crabir.domain.model.SubredditData
 import com.sofamaniac.crabir.ui.components.SubredditIcon
 import com.sofamaniac.crabir.ui.feedInfo.subreddit.FavoriteButton
 import com.sofamaniac.crabir.ui.feedInfo.subreddit.SubscribeButton
 import com.sofamaniac.crabir.ui.markdown.RedditMarkdown
+import kotlinx.coroutines.flow.StateFlow
+
+interface SubredditActions {
+
+    val multis: StateFlow<List<Thing.Multi>>
+
+    fun subscribe()
+    fun unsubscribe()
+    fun favorite(target: Boolean)
+    fun addToMulti(multi: String)
+}
 
 @Composable
-fun SubredditInfo(info: SubredditData, viewModel: SubredditViewModel) {
+fun SubredditInfo(info: SubredditData, actions: SubredditActions) {
     val theme = LocalTheme.current
     Column(
         modifier = Modifier
@@ -80,13 +92,13 @@ fun SubredditInfo(info: SubredditData, viewModel: SubredditViewModel) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SubscribeButton(info.userIsSubscriber) {
                     if (info.userIsSubscriber) {
-                        viewModel.unsubscribe()
+                        actions.unsubscribe()
                     } else {
-                        viewModel.subscribe()
+                        actions.subscribe()
                     }
                 }
                 FavoriteButton(info.userHasFavorited) {
-                    viewModel.favorite(!info.userHasFavorited)
+                    actions.favorite(!info.userHasFavorited)
                 }
             }
             RedditMarkdown(info.publicDescription)

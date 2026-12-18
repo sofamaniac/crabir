@@ -290,7 +290,10 @@ private fun SubredditListPane(
 
     val feedInfoView = feedInfo?.let { info ->
         @Composable {
-            SubredditInfo(info, viewModel)
+            SubredditInfo(
+                info,
+                actions = viewModel
+            )
         }
     }
     ThemedScaffold(
@@ -398,7 +401,7 @@ private fun PostFeedViewer(
 @Composable
 private fun SubredditInfoView(
     feedInfo: SubredditData?,
-    viewModel: SubredditViewModel,
+    viewModel: SubredditActions,
     modifier: Modifier = Modifier,
 ) {
     if (feedInfo == null) return
@@ -414,6 +417,7 @@ private fun SubredditInfoView(
         },
         favorite = { favorited ->
             viewModel.favorite(favorited)
-        }
+        },
+        actions = viewModel
     )
 }

@@ -1,11 +1,11 @@
 package com.sofamaniac.crabir.ui.postFeed.multi
 
 import androidx.lifecycle.viewModelScope
-import com.sofamaniac.crabir.data.local.dao.MultiDao
 import com.sofamaniac.crabir.data.local.dao.VisitedPostsDao
 import com.sofamaniac.crabir.data.remote.dto.MultiData
 import com.sofamaniac.crabir.data.remote.dto.Timeframe
 import com.sofamaniac.crabir.data.remote.dto.post.Sort
+import com.sofamaniac.crabir.domain.repository.feed.MultiCache
 import com.sofamaniac.crabir.domain.repository.feed.MultiPostsRepository
 import com.sofamaniac.crabir.ui.postFeed.PostFeedViewModel
 import kotlinx.coroutines.Dispatchers
@@ -19,14 +19,14 @@ import org.koin.core.annotation.KoinViewModel
 class MultiViewModel(
     repository: MultiPostsRepository,
     visitedPostsDao: VisitedPostsDao,
-    communityDao: MultiDao,
+    cache: MultiCache,
     @InjectedParam slug: String,
     @InjectedParam initialSort: Sort,
     @InjectedParam initialTimeframe: Timeframe?,
 ) : PostFeedViewModel<MultiData>(
     repository,
     visitedPostsDao,
-    communityDao,
+    cache,
     initialSort = initialSort,
     initialTimeframe = initialTimeframe,
 ) {
@@ -36,7 +36,7 @@ class MultiViewModel(
     init {
         assert(slug.startsWith("m/"))
         viewModelScope.launch(Dispatchers.IO) {
-            _info.value = communityDao.getBySlug(slug) ?: return@launch
+            _info.value = cache.getBySlug(slug) ?: return@launch
             repository.updateMulti(_info.value!!.permalink)
             refresh()
         }

@@ -2,11 +2,11 @@ package com.sofamaniac.crabir.ui.feedInfo.subreddit
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.sofamaniac.crabir.data.remote.reddit.SubredditAPI
 import com.sofamaniac.crabir.data.remote.reddit.SubscribeAction
 import com.sofamaniac.crabir.domain.model.SubredditData
-import com.sofamaniac.crabir.domain.repository.feed.SubredditCache
-import kotlinx.coroutines.Dispatchers
+import com.sofamaniac.crabir.domain.repository.SubredditRepository
+import com.sofamaniac.crabir.domain.repository.SubscriptionsRepository
+import com.sofamaniac.crabir.ui.postFeed.subreddit.SubredditActions
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.InjectedParam
@@ -14,48 +14,46 @@ import org.koin.core.annotation.KoinViewModel
 
 @KoinViewModel
 class SubredditInfoViewModel(
-    private val subredditCache: SubredditCache,
-    private val redditApi: SubredditAPI,
+    private val repository: SubredditRepository,
+    subscriptions: SubscriptionsRepository,
     /** Subreddit's prefixed name */
     @InjectedParam subredditName: String,
-) : ViewModel() {
+) : ViewModel(), SubredditActions {
 
     val info: MutableStateFlow<SubredditData?> = MutableStateFlow(null)
+    override val multis = subscriptions.multis
 
     init {
-        viewModelScope.launch(Dispatchers.IO) {
-            info.value = subredditCache.getBySlug(subredditName)
+        viewModelScope.launch {
+            repository.initialize(subredditName)
         }
     }
 
-    fun favorite(target: Boolean) {
-        val infoLoc = info.value ?: return
-        viewModelScope.launch(Dispatchers.IO) {
-            redditApi.favorite(info.value!!.displayName, target).onSuccess {
-                info.value = infoLoc.copy(userHasFavorited = target)
-                info.value?.let { subredditCache.update(it) }
-            }
+    override fun favorite(target: Boolean) {
+        viewModelScope.launch {
+            repository.favorite(target)
         }
     }
 
     private fun subscribeInner(action: SubscribeAction) {
-        val infoLoc = info.value ?: return
-        viewModelScope.launch(Dispatchers.IO) {
-            redditApi.subscribe(action, info.value!!.displayName).onSuccess {
-                info.value =
-                    infoLoc.copy(userIsSubscriber = action == SubscribeAction.SUBSCRIBE)
-                info.value?.let { subredditCache.update(it) }
-            }
+        viewModelScope.launch {
+            repository.subscribe(action)
         }
     }
 
 
-    fun subscribe() {
+    override fun subscribe() {
         subscribeInner(SubscribeAction.SUBSCRIBE)
     }
 
-    fun unsubscribe() {
+    override fun unsubscribe() {
         subscribeInner(SubscribeAction.UNSUBSCRIBE)
+    }
+
+    override fun addToMulti(multi: String) {
+        viewModelScope.launch {
+            repository.addToMulti(multi)
+        }
     }
 
 }
