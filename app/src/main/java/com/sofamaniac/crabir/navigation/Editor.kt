@@ -43,7 +43,7 @@ fun NavGraphBuilder.editorGraph(navController: NavController) {
         typeMap = mapOf(typeOf<Fullname?>() to NullableFullnameType)
     ) {
         val route = it.toRoute<MessageEditorRoute>()
-        MessageEditor(parent = route.parent)
+        MessageEditor(parent = route.parent, dest = route.dest)
     }
 
     composable<TextEditorRoute>(

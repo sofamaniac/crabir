@@ -12,6 +12,7 @@ import com.sofamaniac.crabir.data.remote.interceptors.loggingInterceptor
 import com.sofamaniac.crabir.data.remote.reddit.DraftAPI
 import com.sofamaniac.crabir.data.remote.reddit.InboxAPI
 import com.sofamaniac.crabir.data.remote.reddit.MediaUploadInterface
+import com.sofamaniac.crabir.data.remote.reddit.MultiAPI
 import com.sofamaniac.crabir.data.remote.reddit.RedditAPIService
 import com.sofamaniac.crabir.data.remote.reddit.SubredditAPI
 import com.sofamaniac.crabir.data.remote.reddit.auth.RedditAuthenticator
@@ -98,7 +99,7 @@ class NetworkModule {
         }
     }
 
-    @Single(binds = [RedditAPIService::class, InboxAPI::class, SubredditAPI::class, DraftAPI::class])
+    @Single(binds = [RedditAPIService::class, InboxAPI::class, SubredditAPI::class, DraftAPI::class, MultiAPI::class])
     fun provideRedditApiService(
         okHttpClient: OkHttpClient,
         json: Json,

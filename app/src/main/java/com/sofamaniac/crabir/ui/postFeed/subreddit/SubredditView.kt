@@ -22,7 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDragHandle
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.layout.AnimatedPane
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.navigation.NavigableListDetailPaneScaffold
@@ -157,16 +157,23 @@ private fun SubredditScaffold(
     feedInfo: SubredditData? = null,
 ) {
 
-    var showBottomSheet by remember { mutableStateOf(false) }
+    val showBottomSheet by viewModel.showBottomSheet.collectAsState()
     val bottomSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     val scope = rememberCoroutineScope()
+    LaunchedEffect(showBottomSheet) {
+        if (showBottomSheet) {
+            bottomSheetState.show()
+        } else {
+            bottomSheetState.hide()
+        }
+    }
 
     val navController = LocalNavController.current
     val snackbarHostState = remember { SnackbarHostState() }
     val viewSettings = LocalViewSettings.current
 
     val navigator = rememberListDetailPaneScaffoldNavigator<FeedViewRoute>()
-    val isLarge = currentWindowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(
+    val isLarge = currentWindowAdaptiveInfoV2().windowSizeClass.isWidthAtLeastBreakpoint(
         WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND
     )
     val enableDrawer = navigator.currentDestination?.contentKey !is FeedViewRoute.Post
@@ -210,7 +217,7 @@ private fun SubredditScaffold(
                                 showBottomSheet = {
                                     scope.launch {
                                         bottomSheetState.show()
-                                        showBottomSheet = true
+                                        viewModel.createPost()
                                     }
                                 },
                                 navigate = {
@@ -251,7 +258,7 @@ private fun SubredditScaffold(
                         scope.launch {
                             bottomSheetState.hide()
                         }.invokeOnCompletion {
-                            showBottomSheet = false
+                            viewModel.hideSheet()
                         }
                     },
                     createPost = { kind ->
@@ -264,7 +271,7 @@ private fun SubredditScaffold(
                     },
                     cancel = {
                         scope.launch { bottomSheetState.hide() }
-                            .invokeOnCompletion { showBottomSheet = false }
+                            .invokeOnCompletion { viewModel.hideSheet() }
                     }
                 )
             }

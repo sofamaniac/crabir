@@ -16,7 +16,7 @@ class PostCreatorRoute(
 class CrosspostCreatorRoute(val post: Fullname) : Route
 
 @Serializable
-class MessageEditorRoute(val parent: Fullname? = null) : Route
+class MessageEditorRoute(val parent: Fullname? = null, val dest: String? = null) : Route
 
 @Serializable
 class TextEditorRoute(val name: Fullname, val initial: String) : Route

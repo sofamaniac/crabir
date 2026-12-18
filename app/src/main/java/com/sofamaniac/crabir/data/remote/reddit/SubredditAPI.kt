@@ -1,5 +1,6 @@
 package com.sofamaniac.crabir.data.remote.reddit
 
+import com.sofamaniac.crabir.data.remote.dto.Thing
 import com.sofamaniac.crabir.data.remote.dto.Thing.Listing
 import com.sofamaniac.crabir.data.remote.dto.Thing.Post
 import com.sofamaniac.crabir.data.remote.dto.Thing.Subreddit
@@ -15,7 +16,7 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 import retrofit2.http.Tag
 
-interface SubredditAPI {
+interface SubredditAPI : WikiAPI {
     @GET("{sort}.json")
     suspend fun getHome(
         @Path("sort") sort: Sort,
@@ -102,4 +103,13 @@ interface SubredditAPI {
         @Query("limit") limit: Int = API_LIMIT,
         @Tag account: RedditAccount? = null,
     ): Result<Listing<Subreddit>>
+
+    @GET("{subreddit}/about/moderators")
+    suspend fun getModerators(
+        @Path("subreddit", encoded = true) subreddit: String,
+        @Query("after") after: Fullname? = null,
+        @Query("before") before: String? = null,
+        @Query("count") count: Int = 0,
+        @Query("limit") limit: Int = API_LIMIT,
+    ): Result<Thing.UserListing>
 }

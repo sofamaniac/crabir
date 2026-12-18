@@ -59,6 +59,7 @@ import org.koin.core.parameter.parametersOf
 @Composable
 fun MessageEditor(
     parent: Fullname? = null,
+    dest: String? = null,
     viewModel: MessageEditorViewModel = koinViewModel {
         parametersOf(parent)
     },
@@ -68,7 +69,7 @@ fun MessageEditor(
     val initialAccount = LocalRedditAccount.current
     var selectedAccount by remember { mutableStateOf(initialAccount) }
     val accounts by viewModel.accounts.collectAsState(emptyList())
-    val destState = rememberTextFieldState()
+    val destState = rememberTextFieldState(dest ?: "")
     val bodyState = rememberTextFieldState()
     val subjectState = rememberTextFieldState()
     val message by viewModel.message.collectAsState(null)
@@ -143,7 +144,7 @@ fun MessageEditor(
             HorizontalDivider()
             ListItem(leadingContent = { Text(stringResource(R.string.to)) }) {
                 TextField(
-                    readOnly = parent != null,
+                    readOnly = parent != null || !dest.isNullOrBlank(),
                     isError = errors.contains(MessageEditorError.MissingDestination),
                     state = destState,
                     label = { Text(stringResource(R.string.to_label)) }

@@ -1,7 +1,7 @@
 package com.sofamaniac.crabir.domain.repository
 
+import com.sofamaniac.crabir.data.remote.dto.Thing
 import com.sofamaniac.crabir.data.remote.dto.subreddit.SubredditDTOMapper
-import com.sofamaniac.crabir.data.remote.reddit.MultiRequestBodyModel
 import com.sofamaniac.crabir.data.remote.reddit.RedditAPIService
 import com.sofamaniac.crabir.data.remote.reddit.SubscribeAction
 import com.sofamaniac.crabir.domain.model.SubredditData
@@ -12,9 +12,14 @@ import kotlinx.coroutines.withContext
 import org.koin.core.annotation.ViewModelScope
 
 @ViewModelScope
-class SubredditRepository(val reddit: RedditAPIService, val subredditCache: SubredditCache) {
+class SubredditRepository(
+    val reddit: RedditAPIService,
+    val subredditCache: SubredditCache,
+    val multiRepository: MultiRepository,
+) {
 
     val info: MutableStateFlow<SubredditData?> = MutableStateFlow(null)
+    val moderators: MutableStateFlow<Thing.UserListing?> = MutableStateFlow(null)
     suspend fun initialize(subreddit: String) = withContext(Dispatchers.IO) {
         info.value = subredditCache.getBySlug(subreddit)
         if (info.value == null) {
@@ -45,11 +50,16 @@ class SubredditRepository(val reddit: RedditAPIService, val subredditCache: Subr
 
     suspend fun addToMulti(multi: String): Result<Unit> = withContext(Dispatchers.IO) {
         val infoLoc = info.value ?: return@withContext Result.success(Unit)
-        val body = MultiRequestBodyModel.AddSubreddit(infoLoc.displayName)
-        reddit.addSubredditToMulti(
-            multi.removePrefix("/").removeSuffix("/"),
-            infoLoc.displayName,
-            body.toJson()
-        )
+        multiRepository.addSubreddit(multi, infoLoc.displayName)
+    }
+
+    suspend fun getModerators(): Result<Thing.UserListing> = withContext(Dispatchers.IO) {
+        if (moderators.value != null) {
+            return@withContext Result.success(moderators.value!!)
+        }
+        val infoLoc = info.value ?: return@withContext Result.failure(Exception("No info"))
+        reddit.getModerators(infoLoc.displayNamePrefixed).onSuccess {
+            moderators.value = it
+        }
     }
 }

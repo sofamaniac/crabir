@@ -12,10 +12,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +26,7 @@ import com.sofamaniac.crabir.data.remote.dto.Thing
 import com.sofamaniac.crabir.domain.model.SubredditData
 import com.sofamaniac.crabir.ui.components.SubredditIcon
 import com.sofamaniac.crabir.ui.feedInfo.subreddit.FavoriteButton
+import com.sofamaniac.crabir.ui.feedInfo.subreddit.MoreOptionButton
 import com.sofamaniac.crabir.ui.feedInfo.subreddit.SubscribeButton
 import com.sofamaniac.crabir.ui.markdown.RedditMarkdown
 import kotlinx.coroutines.flow.StateFlow
@@ -37,11 +34,15 @@ import kotlinx.coroutines.flow.StateFlow
 interface SubredditActions {
 
     val multis: StateFlow<List<Thing.Multi>>
+    val moderators: StateFlow<Thing.UserListing?>
 
     fun subscribe()
     fun unsubscribe()
     fun favorite(target: Boolean)
     fun addToMulti(multi: String)
+
+    fun createPost()
+    fun fetchModerators()
 }
 
 @Composable
@@ -85,9 +86,7 @@ fun SubredditInfo(info: SubredditData, actions: SubredditActions) {
                     )
                 }
                 Spacer(modifier = Modifier.weight(1f))
-                IconButton(onClick = {}) {
-                    Icon(Icons.Default.MoreVert, contentDescription = "More options")
-                }
+                MoreOptionButton(info, actions)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SubscribeButton(info.userIsSubscriber) {

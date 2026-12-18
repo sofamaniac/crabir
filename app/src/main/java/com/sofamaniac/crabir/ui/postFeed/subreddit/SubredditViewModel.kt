@@ -11,6 +11,8 @@ import com.sofamaniac.crabir.domain.repository.SubscriptionsRepository
 import com.sofamaniac.crabir.domain.repository.feed.SubredditCache
 import com.sofamaniac.crabir.domain.repository.feed.SubredditPostsRepository
 import com.sofamaniac.crabir.ui.postFeed.PostFeedViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.InjectedParam
@@ -18,7 +20,7 @@ import org.koin.core.annotation.KoinViewModel
 
 @KoinViewModel
 class SubredditViewModel(
-    private val postRepository: SubredditPostsRepository,
+    postRepository: SubredditPostsRepository,
     private val subRepository: SubredditRepository,
     subscriptions: SubscriptionsRepository,
     visitedPostsDao: VisitedPostsDao,
@@ -37,6 +39,11 @@ class SubredditViewModel(
 
     val info = subRepository.info.asStateFlow()
     override val multis = subscriptions.multis
+    override val moderators = subRepository.moderators
+
+    private val _showBottomSheet: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    val showBottomSheet: StateFlow<Boolean> = _showBottomSheet.asStateFlow()
+
 
     init {
         val slug = if (slug.contains("/")) slug else "r/$slug"
@@ -68,6 +75,20 @@ class SubredditViewModel(
         viewModelScope.launch {
             subRepository.addToMulti(multi)
         }
+    }
+
+    override fun createPost() {
+        _showBottomSheet.value = true
+    }
+
+    override fun fetchModerators() {
+        viewModelScope.launch {
+            subRepository.getModerators()
+        }
+    }
+
+    fun hideSheet() {
+        _showBottomSheet.value = false
     }
 
 }

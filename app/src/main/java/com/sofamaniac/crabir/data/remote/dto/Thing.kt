@@ -71,6 +71,7 @@ sealed class Thing : DataInterface {
         override val name: Fullname = data.name
     }
 
+
     @Serializable
     @SerialName("Listing")
     data class Listing<T>(
@@ -96,6 +97,29 @@ sealed class Thing : DataInterface {
     }
 
     @Serializable
+    @SerialName("UserList")
+    data class UserListing(
+        val data: ListingData<ModeratorInfo>,
+    ) : Thing() {
+        override val id: String = "UserList"
+        override val name: Fullname = Fullname("UserList")
+    }
+
+    @Serializable
+    @SerialName("wikipagelisting")
+    data class WikiPagesListing(val data: List<String>) : Thing() {
+        override val id: String = "wikipagelisting"
+        override val name: Fullname = Fullname("wikipagelisting")
+    }
+
+    @Serializable
+    @SerialName("wikipage")
+    data class WikiPage(val data: WikiPageData) : Thing() {
+        override val id: String = "wikipage"
+        override val name: Fullname = Fullname("wikipage")
+    }
+
+    @Serializable
     @SerialName("more")
     data class More(val data: MoreData) : Thing() {
         override val id: String = data.id
@@ -110,6 +134,27 @@ sealed class Thing : DataInterface {
     }
 
 }
+
+@Serializable
+data class WikiPageData(
+    @SerialName("content_md") val contentMd: String,
+    @SerialName("content_html") val contentHtml: String,
+    @SerialName("revision_by") val revision: UserDTO,
+    @SerialName("revision_date") val revisionDate: Double,
+    @SerialName("revision_id") val revisionId: String,
+    @SerialName("revisions_reason") val revisionsReason: String,
+    @SerialName("may_revise") val mayRevise: Boolean,
+)
+
+@Serializable
+data class ModeratorInfo(
+    @SerialName("name") val username: String,
+    @SerialName("mod_permissions") val modPermissions: List<String>,
+    @SerialName("author_flair_text") val authorFlairText: String? = null,
+    @SerialName("author_flair_css_class") val authorFlairCssClass: String? = null,
+    @SerialName("date") val data: Double,
+    @SerialName("id") val fullname: Fullname,
+)
 
 fun emptyListing(): Thing.Listing<Thing> {
     return Thing.Listing(data = ListingData())

@@ -453,6 +453,12 @@
     <string name="subreddit_subscribe">Subscribe</string>
     <string name="subreddit_more_actions_button_desc">More actions</string>
     <string name="add_to_custom_feed">Add to custom feed</string>
+    <string name="view_mods">View mods</string>
+    <string name="contact_mods">Contact mods</string>
+    <string name="view_wiki">View wiki</string>
+    <string name="view_rules">View rules</string>
+    <string name="moderators_listing_title">Moderators</string>
+    <string name="moderators_listing_contact">Contact mods</string>
     <plurals name="subreddit_subscribers_count">"
         <item quantity="one">%1$s subscriber</item>
         <item quantity="other">%1$s subscribers</item>

@@ -2,12 +2,15 @@ package com.sofamaniac.crabir.ui.feedInfo.subreddit
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sofamaniac.crabir.data.remote.dto.Thing
 import com.sofamaniac.crabir.data.remote.reddit.SubscribeAction
 import com.sofamaniac.crabir.domain.model.SubredditData
 import com.sofamaniac.crabir.domain.repository.SubredditRepository
 import com.sofamaniac.crabir.domain.repository.SubscriptionsRepository
 import com.sofamaniac.crabir.ui.postFeed.subreddit.SubredditActions
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.InjectedParam
 import org.koin.core.annotation.KoinViewModel
@@ -22,6 +25,10 @@ class SubredditInfoViewModel(
 
     val info: MutableStateFlow<SubredditData?> = MutableStateFlow(null)
     override val multis = subscriptions.multis
+    override val moderators: StateFlow<Thing.UserListing?> = repository.moderators
+
+    private val _showBottomSheet: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    val showBottomSheet: StateFlow<Boolean> = _showBottomSheet.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -54,6 +61,20 @@ class SubredditInfoViewModel(
         viewModelScope.launch {
             repository.addToMulti(multi)
         }
+    }
+
+    override fun createPost() {
+        _showBottomSheet.value = true
+    }
+
+    override fun fetchModerators() {
+        viewModelScope.launch {
+            repository.getModerators()
+        }
+    }
+
+    fun hideSheet() {
+        _showBottomSheet.value = false
     }
 
 }

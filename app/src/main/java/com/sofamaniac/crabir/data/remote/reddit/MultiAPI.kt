@@ -23,6 +23,9 @@ interface MultiAPI {
         @Query("expand_srs") expandSrs: Boolean = true,
     ): Result<List<Thing.Multi>>
 
+    @GET("/api/multi/{path}")
+    suspend fun getMultiInfo(@Path("path", encoded = true) path: String): Result<Thing.Multi>
+
     /** Get the post of a given multi.
      *
      * @param path The permalink of the multi
