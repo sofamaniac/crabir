@@ -122,6 +122,7 @@ data class CrabirUriHandler(val navController: NavController?, val fallback: Uri
     UriHandler {
     override fun openUri(uri: String) {
         runCatching {
+            Log.v("CrabirUriHandler", "opening: $uri")
             val request = NavDeepLinkRequest.Builder.fromUri(uri.toUri()).build()
             navController?.navigate(request)
         }.recover {

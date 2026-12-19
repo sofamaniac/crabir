@@ -8,6 +8,7 @@ import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import com.sofamaniac.crabir.LocalFeedSettings
+import com.sofamaniac.crabir.WikiPage
 import com.sofamaniac.crabir.domain.model.Fullname
 import com.sofamaniac.crabir.navigation.routes.DefaultFeedRoute
 import com.sofamaniac.crabir.navigation.routes.MultiInfoRoute
@@ -15,6 +16,7 @@ import com.sofamaniac.crabir.navigation.routes.MultiRoute
 import com.sofamaniac.crabir.navigation.routes.ProfileRoute
 import com.sofamaniac.crabir.navigation.routes.SubredditInfoRoute
 import com.sofamaniac.crabir.navigation.routes.SubredditRoute
+import com.sofamaniac.crabir.navigation.routes.WikiPageRoute
 import com.sofamaniac.crabir.ui.feedInfo.multi.MultiInfo
 import com.sofamaniac.crabir.ui.feedInfo.subreddit.SubredditInfoViewScaffold
 import com.sofamaniac.crabir.ui.postFeed.DefaultFeedView
@@ -35,6 +37,23 @@ fun NavGraphBuilder.subredditGraph(navController: NavController) {
                 subreddit
             )
         }
+    }
+
+    composable(
+        route = "/r/{subreddit}/wiki/{page}",
+        deepLinks = stringLink("r/{subreddit}/wiki/{page}"),
+        arguments = listOf(
+            navArgument("subreddit") {
+                type = NavType.StringType
+            },
+            navArgument("page") {
+                type = NavType.StringType
+            }
+        ),
+    ) {
+        val route = it.toRoute<WikiPageRoute>()
+        val subreddit = "/r/${route.subreddit}"
+        WikiPage(subreddit, route.page)
     }
     composable(
         route = "/r/{subreddit}",
@@ -73,5 +92,9 @@ fun NavGraphBuilder.subredditGraph(navController: NavController) {
     composable<DefaultFeedRoute> {
         val defaultFeed = LocalFeedSettings.current.defaultFeed
         DefaultFeedView(defaultFeed)
+    }
+    composable<WikiPageRoute> {
+        val route = it.toRoute<WikiPageRoute>()
+        WikiPage(route.subreddit, route.page)
     }
 }

@@ -139,10 +139,10 @@ sealed class Thing : DataInterface {
 data class WikiPageData(
     @SerialName("content_md") val contentMd: String,
     @SerialName("content_html") val contentHtml: String,
-    @SerialName("revision_by") val revision: UserDTO,
+    @SerialName("revision_by") val revision: Thing.User,
     @SerialName("revision_date") val revisionDate: Double,
-    @SerialName("revision_id") val revisionId: String,
-    @SerialName("revisions_reason") val revisionsReason: String,
+    @SerialName("revision_id") val revisionId: String? = null,
+    @SerialName("revisions_reason") val revisionsReason: String? = null,
     @SerialName("may_revise") val mayRevise: Boolean,
 )
 

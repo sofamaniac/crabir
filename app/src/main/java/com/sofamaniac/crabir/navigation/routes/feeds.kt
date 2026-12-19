@@ -35,6 +35,9 @@ class SubredditRoute(val subreddit: String) : Route {
     }
 }
 
+@Serializable
+class WikiPageRoute(val subreddit: String, val page: String) : Route
+
 
 @Serializable
 /**

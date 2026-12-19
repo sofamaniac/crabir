@@ -237,6 +237,11 @@ private fun Richtext.Companion.fromHtml(node: Element, style: Int = 0): List<Ric
             }
         }
 
+        // skip toc in wiki page
+        "div" -> {
+            emptyList()
+        }
+
         else -> {
             Log.e("Richtext", "Unknown tag: ${node.tagName()}")
             Log.e("Richtext", "Html: ${node.html()}")

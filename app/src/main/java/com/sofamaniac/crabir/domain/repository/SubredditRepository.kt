@@ -1,5 +1,6 @@
 package com.sofamaniac.crabir.domain.repository
 
+import android.util.Log
 import com.sofamaniac.crabir.data.remote.dto.Thing
 import com.sofamaniac.crabir.data.remote.dto.subreddit.SubredditDTOMapper
 import com.sofamaniac.crabir.data.remote.reddit.RedditAPIService
@@ -23,7 +24,9 @@ class SubredditRepository(
     suspend fun initialize(subreddit: String) = withContext(Dispatchers.IO) {
         info.value = subredditCache.getBySlug(subreddit)
         if (info.value == null) {
-            reddit.getSubInfo(subreddit).map { res -> SubredditDTOMapper.map(res.data) }
+            reddit.getSubInfo(subreddit).onFailure {
+                Log.e("SubredditRepository", "initialize: failed to get subreddit info", it)
+            }.map { res -> SubredditDTOMapper.map(res.data) }
                 .getOrNull().also { info.value = it }
         }
         if (info.value != null) {
@@ -61,5 +64,15 @@ class SubredditRepository(
         reddit.getModerators(infoLoc.displayNamePrefixed).onSuccess {
             moderators.value = it
         }
+    }
+
+    suspend fun getWikiPage(page: String): Result<Thing.WikiPage> = withContext(Dispatchers.IO) {
+        val infoLoc = info.value ?: return@withContext Result.failure(Exception("No info"))
+        reddit.getWikiPage(infoLoc.displayNamePrefixed, page)
+    }
+
+    suspend fun getWikiPages(): Result<List<String>> = withContext(Dispatchers.IO) {
+        val infoLoc = info.value ?: return@withContext Result.failure(Exception("No info"))
+        reddit.getWikiPages(infoLoc.displayNamePrefixed).map { it.data }
     }
 }

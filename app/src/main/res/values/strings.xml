@@ -459,6 +459,7 @@
     <string name="view_rules">View rules</string>
     <string name="moderators_listing_title">Moderators</string>
     <string name="moderators_listing_contact">Contact mods</string>
+    <string name="wiki_pages_dialog_title">Pages</string>
     <plurals name="subreddit_subscribers_count">"
         <item quantity="one">%1$s subscriber</item>
         <item quantity="other">%1$s subscribers</item>

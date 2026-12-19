@@ -41,6 +41,7 @@ import com.sofamaniac.crabir.R
 import com.sofamaniac.crabir.domain.model.SubredditData
 import com.sofamaniac.crabir.navigation.LocalNavController
 import com.sofamaniac.crabir.navigation.routes.MessageEditorRoute
+import com.sofamaniac.crabir.navigation.routes.WikiPageRoute
 import com.sofamaniac.crabir.ui.components.ListItem
 import com.sofamaniac.crabir.ui.components.ThemedDialog
 import com.sofamaniac.crabir.ui.postFeed.subreddit.SubredditActions
@@ -154,10 +155,8 @@ fun MoreOptionsDialog(
         ) {
             Text(stringResource(R.string.contact_mods))
         }
-        // TODO
         ListItem(
-            enabled = false,
-            onClick = {},
+            onClick = { navController?.navigate(WikiPageRoute(info.url, "index")) },
             leadingContent = {
                 Icon(
                     Icons.Default.Public,
