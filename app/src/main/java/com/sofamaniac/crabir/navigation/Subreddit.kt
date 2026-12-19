@@ -1,5 +1,6 @@
 package com.sofamaniac.crabir.navigation
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
@@ -30,8 +31,10 @@ fun NavGraphBuilder.subredditGraph(navController: NavController) {
     { navBackStackEntry ->
         val subreddit = navBackStackEntry.toRoute<SubredditRoute>().subreddit
         if (subreddit.contains("u/")) {
-            navController.popBackStack()
-            navController.navigate(ProfileRoute(subreddit.split("/").last(), ProfileTabs.Posts))
+            LaunchedEffect(subreddit) {
+                navController.popBackStack()
+                navController.navigate(ProfileRoute(subreddit.split("/").last(), ProfileTabs.Posts))
+            }
         } else {
             SubredditViewer(
                 subreddit
