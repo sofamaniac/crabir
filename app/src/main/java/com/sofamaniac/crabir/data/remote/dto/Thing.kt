@@ -171,5 +171,5 @@ data class MoreData(
     // More name is not necessarily unique:
     // - it sometimes return a name of "t1__"
     // - the depth is not always the same (ie when seeing more responses after depth 10)
-    val name: Fullname get() = Fullname("more_${parentId.name}_$depth")
+    val name: Fullname get() = Fullname("more_${parentId}_${children.hashCode()}")
 }
