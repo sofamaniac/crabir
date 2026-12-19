@@ -84,48 +84,9 @@ fun ProfileView(
         ) {
             val user = userInfo?.username ?: user
             if (user == null) return@ModalNavigationDrawer
-            val viewModels: Map<ProfileTabs, ProfileFeedViewModel<out VotableData>> = mapOf(
-                ProfileTabs.Overview to koinViewModel<OverviewViewModel>(key = user + "_overview") {
-                    parametersOf(
-                        user
-                    )
-                },
-                ProfileTabs.Saved to koinViewModel<SavedViewModel>(key = user + "_saved") {
-                    parametersOf(
-                        user
-                    )
-                },
-                ProfileTabs.Comments to koinViewModel<CommentsViewModel>(key = user + "_comments") {
-                    parametersOf(
-                        user
-                    )
-                },
-                ProfileTabs.Upvoted to koinViewModel<UpvotedViewModel>(key = user + "_upvoted") {
-                    parametersOf(
-                        user
-                    )
-                },
-                ProfileTabs.Downvoted to koinViewModel<DownvotedViewModel>(key = user + "_downvoted") {
-                    parametersOf(
-                        user
-                    )
-                },
-                ProfileTabs.Hidden to koinViewModel<HiddenViewModel>(key = user + "_hidden") {
-                    parametersOf(
-                        user
-                    )
-                },
-                ProfileTabs.Posts to koinViewModel<SubmittedViewModel>(key = user + "_submitted") {
-                    parametersOf(
-                        user
-                    )
-                },
-            )
 
-
-            val activeViewModel = tabs.getOrNull(currentTab.currentPage).let {
-                viewModels.getOrDefault(it, defaultValue = null)
-            }
+            val activeTab = tabs.getOrNull(currentTab.currentPage)
+            val activeViewModel = getProfileTabViewModel(user, activeTab)
             Scaffold(
                 snackbarHost = {
                     SnackbarHost(snackbarHostState)
@@ -162,10 +123,11 @@ fun ProfileView(
                         }
                     }
                     HorizontalPager(
-                        state = currentTab, modifier = Modifier.fillMaxSize()
+                        state = currentTab,
+                        modifier = Modifier.fillMaxSize(),
                     ) {
                         val page = tabs[it]
-                        when (val viewModel = viewModels[page]) {
+                        when (val viewModel = getProfileTabViewModel(user, page)) {
                             null -> {
                                 AboutTab(
                                     userInfo,
@@ -232,3 +194,44 @@ private fun TabInner(
         }
     }
 }
+
+@Composable
+private fun getProfileTabViewModel(
+    user: String,
+    tab: ProfileTabs?,
+): ProfileFeedViewModel<out VotableData>? = when (tab) {
+    ProfileTabs.Overview -> koinViewModel<OverviewViewModel>(key = user + "_overview") {
+        parametersOf(
+            user
+        )
+    }
+
+    ProfileTabs.Saved -> koinViewModel<SavedViewModel>(key = user + "_saved") { parametersOf(user) }
+    ProfileTabs.Comments -> koinViewModel<CommentsViewModel>(key = user + "_comments") {
+        parametersOf(
+            user
+        )
+    }
+
+    ProfileTabs.Upvoted -> koinViewModel<UpvotedViewModel>(key = user + "_upvoted") {
+        parametersOf(
+            user
+        )
+    }
+
+    ProfileTabs.Downvoted -> koinViewModel<DownvotedViewModel>(key = user + "_downvoted") {
+        parametersOf(
+            user
+        )
+    }
+
+    ProfileTabs.Hidden -> koinViewModel<HiddenViewModel>(key = user + "_hidden") { parametersOf(user) }
+    ProfileTabs.Posts -> koinViewModel<SubmittedViewModel>(key = user + "_submitted") {
+        parametersOf(
+            user
+        )
+    }
+
+    else -> null
+}
+
