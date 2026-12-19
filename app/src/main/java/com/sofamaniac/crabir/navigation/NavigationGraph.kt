@@ -13,6 +13,7 @@ import com.sofamaniac.crabir.ui.postFeed.home.HomeViewer
 import com.sofamaniac.crabir.ui.search.SearchTab
 import com.sofamaniac.crabir.ui.subredditList.SubredditListViewer
 import org.koin.core.annotation.KoinExperimentalAPI
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import org.koin.dsl.navigation3.navigation
 
@@ -29,6 +30,9 @@ val navigationModule = module {
     }
     navigation<SearchRoute> { route ->
         SearchTab(route)
+    }
+    single<List<DeepLinkMatcher<SearchRoute, *>>>(named<SearchRoute>()) {
+        SearchRoute.matcher
     }
     navigation<InboxRoute> {
         InboxView()

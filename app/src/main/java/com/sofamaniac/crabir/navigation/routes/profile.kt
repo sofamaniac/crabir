@@ -7,8 +7,6 @@ import com.sofamaniac.crabir.navigation.BASE_URLS
 import com.sofamaniac.crabir.ui.user.ProfileTabs
 import kotlinx.serialization.Serializable
 
-val baseUrls = listOf("user/{author}", "u/{author}")
-
 @Serializable
 class ProfileRoute(val username: String, val tab: ProfileTabs = ProfileTabs.Overview) : Route {
     companion object {

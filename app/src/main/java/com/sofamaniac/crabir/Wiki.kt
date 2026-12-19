@@ -161,8 +161,3 @@ fun WikiPageMenu(subreddit: String, pages: List<String>?, onDismiss: () -> Unit 
         }
     }
 }
-
-@Composable
-fun LazyColum(content: @Composable () -> Unit) {
-    TODO("Not yet implemented")
-}
