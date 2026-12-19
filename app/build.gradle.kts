@@ -131,7 +131,10 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.koin.compose)
     implementation(libs.koin.androidx.compose)
-    implementation(libs.koin.androidx.compose.navigation)
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+    implementation(libs.koin.compose.navigation3)
 
 
     implementation(libs.androidx.compose.foundation.layout)
@@ -160,7 +163,6 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.retrofit2.kotlinx.serialization.converter)
 
-    implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.paging.compose)
 
     // More material icons

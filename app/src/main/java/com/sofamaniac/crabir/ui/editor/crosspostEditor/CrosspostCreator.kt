@@ -104,7 +104,7 @@ fun CrosspostCreator(
             topBar = {
                 TopAppBar(
                     navigationIcon = {
-                        CloseButton { navController?.popBackStack() }
+                        CloseButton { navController?.goBack() }
                     },
                     title = { Text(stringResource(R.string.create_post)) },
                     actions = {
@@ -112,7 +112,7 @@ fun CrosspostCreator(
                             scope.launch {
                                 val res = viewModel.submit(account = selectedAccount)
                                 if (res.isSuccess) {
-                                    navController?.popBackStack()
+                                    navController?.goBack()
                                 } else {
                                     snackbar.showSnackbar(res.exceptionOrNull()!!.message!!)
                                 }

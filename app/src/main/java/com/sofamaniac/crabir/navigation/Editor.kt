@@ -1,10 +1,5 @@
 package com.sofamaniac.crabir.navigation
 
-import androidx.navigation.NavController
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
-import androidx.navigation.toRoute
-import com.sofamaniac.crabir.domain.model.Fullname
 import com.sofamaniac.crabir.navigation.routes.CrosspostCreatorRoute
 import com.sofamaniac.crabir.navigation.routes.DraftsRoute
 import com.sofamaniac.crabir.navigation.routes.MessageEditorRoute
@@ -15,45 +10,32 @@ import com.sofamaniac.crabir.ui.editor.TextEditor
 import com.sofamaniac.crabir.ui.editor.crosspostEditor.CrosspostCreator
 import com.sofamaniac.crabir.ui.editor.postEditor.PostCreator
 import com.sofamaniac.crabir.ui.inbox.MessageEditor
-import kotlin.reflect.typeOf
+import org.koin.core.annotation.KoinExperimentalAPI
+import org.koin.dsl.module
+import org.koin.dsl.navigation3.navigation
 
-fun NavGraphBuilder.editorGraph(navController: NavController) {
-    composable<PostCreatorRoute>(
-        typeMap = mapOf(typeOf<Fullname?>() to NullableFullnameType)
-    ) {
-        val route = it.toRoute<PostCreatorRoute>()
+
+@OptIn(KoinExperimentalAPI::class)
+val editorNavigationModule = module {
+    navigation<PostCreatorRoute> { route ->
+        val navigator = LocalNavController.current
         PostCreator(
             kind = route.kind,
             communitySlug = route.communityNamePrefixed,
             draftId = route.draftId,
-            onDismissRequest = {
-                navController.popBackStack()
-            }
+            onDismissRequest = { navigator?.goBack() }
         )
     }
-
-    composable<CrosspostCreatorRoute>(
-        typeMap = mapOf(typeOf<Fullname>() to FullnameType)
-    ) {
-        val route = it.toRoute<CrosspostCreatorRoute>()
+    navigation<CrosspostCreatorRoute> { route ->
         CrosspostCreator(route.post)
     }
-
-    composable<MessageEditorRoute>(
-        typeMap = mapOf(typeOf<Fullname?>() to NullableFullnameType)
-    ) {
-        val route = it.toRoute<MessageEditorRoute>()
+    navigation<MessageEditorRoute> { route ->
         MessageEditor(parent = route.parent, dest = route.dest)
     }
-
-    composable<TextEditorRoute>(
-        typeMap = mapOf(typeOf<Fullname>() to FullnameType)
-    ) {
-        val route = it.toRoute<TextEditorRoute>()
+    navigation<TextEditorRoute> { route ->
         TextEditor(route.name, route.initial)
     }
-
-    composable<DraftsRoute> {
+    navigation<DraftsRoute> {
         DraftsView()
     }
 }

@@ -100,7 +100,7 @@ internal fun TopBar(subreddit: String?) {
     TopAppBar(
         navigationIcon = {
             BackButton {
-                navController?.popBackStack()
+                navController?.goBack()
             }
         },
         title = { Text(stringResource(R.string.subreddit_info_view_title)) },

@@ -23,6 +23,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
@@ -31,11 +32,8 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.navigation.NavController
-import androidx.navigation.NavDeepLinkRequest
-import androidx.navigation.NavHostController
-import androidx.navigation.NavOptions
-import androidx.navigation.compose.rememberNavController
+import androidx.navigation3.scene.DialogSceneStrategy
+import androidx.navigation3.ui.NavDisplay
 import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
 import coil3.disk.DiskCache
@@ -44,13 +42,25 @@ import coil3.memory.MemoryCache
 import coil3.memoryCacheMaxSizePercentWhileInBackground
 import coil3.util.DebugLogger
 import com.sofamaniac.crabir.navigation.LocalNavController
-import com.sofamaniac.crabir.navigation.NavigationGraph
+import com.sofamaniac.crabir.navigation.Matchers
+import com.sofamaniac.crabir.navigation.navigationModule
+import com.sofamaniac.crabir.navigation.navigator.Navigator
+import com.sofamaniac.crabir.navigation.navigator.rememberNavigationState
+import com.sofamaniac.crabir.navigation.navigator.toEntries
 import com.sofamaniac.crabir.navigation.routes.DefaultFeedRoute
+import com.sofamaniac.crabir.navigation.routes.InboxRoute
+import com.sofamaniac.crabir.navigation.routes.ProfileRoute
+import com.sofamaniac.crabir.navigation.routes.Route
+import com.sofamaniac.crabir.navigation.routes.SearchRoute
+import com.sofamaniac.crabir.navigation.routes.SubscriptionsRoute
 import com.sofamaniac.crabir.settings.ConfigureSettings
 import com.sofamaniac.crabir.settings.theme.ConfigureCrabirTheme
 import com.sofamaniac.crabir.ui.media.videoPlayer.VideoPlayerManager
+import org.koin.android.ext.android.inject
 import org.koin.android.ext.koin.androidContext
+import org.koin.compose.navigation3.koinEntryProvider
 import org.koin.core.annotation.KoinApplication
+import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.annotation.KoinViewModelScopeApi
 import org.koin.core.option.viewModelScopeFactory
 import org.koin.plugin.module.dsl.startKoin
@@ -65,13 +75,14 @@ class CrabirApp : Application() {
             //androidLogger(Level.DEBUG)
             androidContext(this@CrabirApp)
             options(viewModelScopeFactory())
+            modules(navigationModule)
         }
     }
 }
 
 
 class MainActivity : ComponentActivity() {
-    lateinit var navController: NavHostController
+    lateinit var navController: Navigator
     lateinit var uriHandler: UriHandler
 
     override fun onNewIntent(intent: Intent) {
@@ -82,19 +93,22 @@ class MainActivity : ComponentActivity() {
 
     private fun handleIntent(intent: Intent) {
         Log.d("MainActivity", "handleIntent: $intent")
-        intent.data?.let { uri ->
-            val request = NavDeepLinkRequest.Builder.fromUri(uri).build()
-            runCatching {
-                navController.navigate(
-                    request = request,
-                    navOptions = NavOptions.Builder().setLaunchSingleTop(true).build()
-                )
-            }.recoverCatching {
-                uriHandler.openUri(uri.toString())
-            }.onFailure { e ->
-                Log.e("MainActivity", "handleIntent: failed to open uri: $uri", e)
-            }
-        }
+        navController.handleDeepLink(intent)
+        //        intent.data?.let { uri ->
+        //            //val request = NavDeepLinkRequest.Builder.fromUri(uri).build()
+        //            val request = DeepLinkRequest(uri)
+        //
+        //            runCatching {
+        //                navController.navigate(
+        //                    request = request,
+        //                    navOptions = NavOptions.Builder().setLaunchSingleTop(true).build()
+        //                )
+        //            }.recoverCatching {
+        //                uriHandler.openUri(uri.toString())
+        //            }.onFailure { e ->
+        //                Log.e("MainActivity", "handleIntent: failed to open uri: $uri", e)
+        //            }
+        //        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -106,8 +120,20 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
 
-            navController = rememberNavController()
             uriHandler = LocalUriHandler.current
+            val navigationState = rememberNavigationState(
+                startRoute = DefaultFeedRoute,
+                topLevelRoutes = setOf(
+                    DefaultFeedRoute,
+                    SubscriptionsRoute,
+                    SearchRoute(),
+                    InboxRoute,
+                    ProfileRoute("me")
+                )
+            )
+            val matchers: Matchers by inject()
+            navController =
+                remember { Navigator(navigationState, matchers.matchers) }
             setImageLoader()
             MainScreen(navController = navController) {
                 keepSplashOnScreen = false
@@ -118,13 +144,12 @@ class MainActivity : ComponentActivity() {
 }
 
 @Immutable
-data class CrabirUriHandler(val navController: NavController?, val fallback: UriHandler) :
+data class CrabirUriHandler(val navController: Navigator?, val fallback: UriHandler) :
     UriHandler {
     override fun openUri(uri: String) {
         runCatching {
             Log.v("CrabirUriHandler", "opening: $uri")
-            val request = NavDeepLinkRequest.Builder.fromUri(uri.toUri()).build()
-            navController?.navigate(request)
+            navController?.navigate(uri.toUri())
         }.recover {
             Log.i("CrabirUriHandler", "could not open: $uri")
             fallback.openUri(uri)
@@ -154,10 +179,10 @@ fun setImageLoader() {
 }
 
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, KoinExperimentalAPI::class)
 @Composable
 fun MainScreen(
-    navController: NavHostController,
+    navController: Navigator,
     onLoad: () -> Unit,
 ) {
     val lifecycleOwner by rememberUpdatedState(LocalLifecycleOwner.current)
@@ -181,11 +206,7 @@ fun MainScreen(
     ConfigureCrabirTheme {
         ConfigureSettings {
             ConfigureAccount(onAccountChange = {
-                navController.navigate(DefaultFeedRoute) {
-                    popUpTo(DefaultFeedRoute) {
-                        inclusive = true
-                    }
-                }
+                navController.navigate(DefaultFeedRoute)
             }) {
                 CompositionLocalProvider(
                     LocalNavController provides navController,
@@ -195,9 +216,15 @@ fun MainScreen(
                         onLoad()
                     }
                     SetShortcuts()
-                    NavigationGraph(
-                        navController,
+                    val entryProvider = koinEntryProvider<Route>()
+                    NavDisplay(
+                        entries = navController.state.toEntries(entryProvider),
+                        onBack = { navController.goBack() },
+                        sceneStrategies = remember { listOf(DialogSceneStrategy()) },
                     )
+                    //                    NavigationGraph(
+                    //                        navController,
+                    //                    )
                 }
             }
         }

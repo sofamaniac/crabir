@@ -167,7 +167,7 @@ fun SettingsPageAdaptive(route: SettingsRoute?) {
                             TopAppBar(
                                 title = { Text(stringResource(R.string.settings_title)) },
                                 navigationIcon = {
-                                    BackButton { navController?.popBackStack() }
+                                    BackButton { navController?.goBack() }
                                 }
                             )
                         },

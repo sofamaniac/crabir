@@ -92,7 +92,7 @@ fun WikiPage(
         TopAppBar(
             title = { Text("${subreddit}'s wiki") },
             navigationIcon = {
-                BackButton { navController?.popBackStack() }
+                BackButton { navController?.goBack() }
             },
             actions = {
                 IconButton(onClick = {

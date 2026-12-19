@@ -48,7 +48,7 @@ fun TopBar(scrollBehavior: TopAppBarScrollBehavior?, query: String, onSearch: (S
     TopAppBar(
         scrollBehavior = scrollBehavior,
         navigationIcon = {
-            BackButton { navController?.popBackStack() }
+            BackButton { navController?.goBack() }
         },
         title = {
             SearchBar(

@@ -24,7 +24,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
-import androidx.navigation.NavController
+import androidx.core.net.toUri
 import com.mikepenz.markdown.coil3.Coil3ImageTransformerImpl
 import com.mikepenz.markdown.compose.components.markdownComponents
 import com.mikepenz.markdown.m3.Markdown
@@ -39,6 +39,7 @@ import com.mikepenz.markdown.model.rememberMarkdownState
 import com.sofamaniac.crabir.LocalTheme
 import com.sofamaniac.crabir.domain.model.ParsedMarkdown
 import com.sofamaniac.crabir.navigation.LocalNavController
+import com.sofamaniac.crabir.navigation.navigator.Navigator
 import com.sofamaniac.crabir.navigation.toLocalUrl
 import com.sofamaniac.redditmarkdown.redditFlavour.RedditFlavourDescriptor
 
@@ -172,10 +173,11 @@ fun redditLinkHandler(): LinkInteractionListener {
     }
 }
 
-private fun openLink(navController: NavController?, uriHandler: UriHandler, link: String) {
+private fun openLink(navController: Navigator?, uriHandler: UriHandler, link: String) {
     Log.d("redditLinkHandler", "navigating to : ${link.toLocalUrl()}")
     runCatching {
-        navController?.navigate(link.toLocalUrl().replace("//", "/"))
+        val uri = link.toLocalUrl().replace("//", "/").toUri()
+        navController?.navigate(uri)
     }.onFailure { e ->
         Log.i("redditLinkHandler", "failed to open link in app: $e")
         uriHandler.openUri(link)

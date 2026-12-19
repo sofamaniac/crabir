@@ -1,80 +1,50 @@
 package com.sofamaniac.crabir.navigation
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.navDeepLink
-import androidx.navigation.toRoute
-import com.sofamaniac.crabir.LocalApiSettings
-import com.sofamaniac.crabir.navigation.routes.DefaultFeedRoute
+import androidx.navigation3.runtime.deeplink.DeepLinkMatcher
 import com.sofamaniac.crabir.navigation.routes.HistoryRoute
 import com.sofamaniac.crabir.navigation.routes.HomeRoute
 import com.sofamaniac.crabir.navigation.routes.InboxRoute
+import com.sofamaniac.crabir.navigation.routes.Route
 import com.sofamaniac.crabir.navigation.routes.SearchRoute
-import com.sofamaniac.crabir.navigation.routes.SettingsPage
-import com.sofamaniac.crabir.navigation.routes.SettingsRoute
 import com.sofamaniac.crabir.navigation.routes.SubscriptionsRoute
 import com.sofamaniac.crabir.ui.inbox.InboxView
 import com.sofamaniac.crabir.ui.postFeed.history.HistoryViewer
 import com.sofamaniac.crabir.ui.postFeed.home.HomeViewer
 import com.sofamaniac.crabir.ui.search.SearchTab
 import com.sofamaniac.crabir.ui.subredditList.SubredditListViewer
+import org.koin.core.annotation.KoinExperimentalAPI
+import org.koin.dsl.module
+import org.koin.dsl.navigation3.navigation
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun NavigationGraph(
-    navController: NavHostController,
-    modifier: Modifier = Modifier,
-) {
-    val startRoute = if (!LocalApiSettings.current.isConfigured) {
-        SettingsPage(SettingsRoute.Api)
-    } else {
-        DefaultFeedRoute
+
+data class Matchers(val matchers: List<DeepLinkMatcher<Route, *>>)
+
+@OptIn(KoinExperimentalAPI::class)
+val navigationModule = module {
+    navigation<HomeRoute> {
+        HomeViewer()
     }
-    NavHost(
-        navController = navController,
-        startDestination = startRoute,
-        modifier = modifier
-            .fillMaxSize()
-            .imePadding(),
-        //        enterTransition = { EnterTransition.None },
-        //        exitTransition = { ExitTransition.None },
-    ) {
-        composable<HomeRoute> {
-            HomeViewer()
-        }
-
-        profileGraph()
-        postGraph(navController = navController)
-        subredditGraph(navController = navController)
-        imagesGraph(navController = navController)
-        settingsGraph()
-        editorGraph(navController = navController)
-
-        composable<SubscriptionsRoute> {
-            SubredditListViewer()
-        }
-        composable<SearchRoute>(
-            deepLinks = listOf(
-                navDeepLink {
-                    uriPattern = SearchRoute.URL
-                }
-            )
-        ) { navBackStackEntry ->
-            val search = navBackStackEntry.toRoute<SearchRoute>()
-            SearchTab(search)
-        }
-        composable<InboxRoute> {
-            InboxView()
-
-        }
-        composable<HistoryRoute> {
-            HistoryViewer()
-        }
+    navigation<SubscriptionsRoute> {
+        SubredditListViewer()
+    }
+    navigation<SearchRoute> { route ->
+        SearchTab(route)
+    }
+    navigation<InboxRoute> {
+        InboxView()
+    }
+    navigation<HistoryRoute> {
+        HistoryViewer()
+    }
+    includes(
+        profileNavigationModule,
+        postNavigationModule,
+        subredditNavigationModule,
+        imagesNavigationModule,
+        settingsNavigationModule,
+        editorNavigationModule,
+    )
+    single<Matchers> {
+        Matchers(getAll<List<DeepLinkMatcher<Route, *>>>().flatten())
     }
 }

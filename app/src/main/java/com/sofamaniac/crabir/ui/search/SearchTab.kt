@@ -323,7 +323,7 @@ fun TopBar(
         },
         navigationIcon = {
             BackButton {
-                navController?.popBackStack()
+                navController?.goBack()
             }
         },
         actions = {

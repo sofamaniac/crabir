@@ -46,12 +46,13 @@ fun TabBar(
         if (onTabReselect != null && selected == index) {
             onTabReselect()
         } else {
-            navController?.navigate(destination) {
-                popUpTo(navController.graph.startDestinationId) {
-                    saveState = index == 0
-                }
-                launchSingleTop = true
-            }
+            navController?.navigate(destination)
+            //            navController?.navigate(destination) {
+            //                popUpTo(navController.graph.startDestinationId) {
+            //                    saveState = index == 0
+            //                }
+            //                launchSingleTop = true
+            //            }
         }
     }
     PrimaryTabRow(

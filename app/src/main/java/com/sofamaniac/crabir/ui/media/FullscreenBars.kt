@@ -71,7 +71,7 @@ fun ColumnScope.FullscreenTopBar(
                     .padding(horizontal = 4.dp)
                     .height(IntrinsicSize.Min)
             ) {
-                BackButton { navController?.popBackStack() }
+                BackButton { navController?.goBack() }
                 Spacer(modifier = Modifier.weight(1f))
                 actions()
             }

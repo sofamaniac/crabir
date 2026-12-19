@@ -107,10 +107,11 @@ fun DrawerContent(
             coroutineScope.launch {
                 Log.d("DrawerContent", "Clicked on feed: $route")
                 drawerState.close()
-                navController?.navigate(route) {
-                    popUpTo(route)
-                    launchSingleTop = true
-                }
+                navController?.navigate(route)
+                //                navController?.navigate(route) {
+                //                    popUpTo(route)
+                //                    launchSingleTop = true
+                //                }
             }
         },
         onMultiClick = { multi ->

@@ -59,7 +59,7 @@ fun DraftsView(viewModel: DraftsViewModel = koinViewModel()) {
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.drafts_page_title)) },
-                navigationIcon = { BackButton { navController?.popBackStack() } }
+                navigationIcon = { BackButton { navController?.goBack() } }
             )
         }
     ) { paddingValues ->

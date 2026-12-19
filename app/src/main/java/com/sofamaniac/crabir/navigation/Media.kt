@@ -1,153 +1,54 @@
 package com.sofamaniac.crabir.navigation
 
-import android.util.Log
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.navigation.NavController
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.NavType
-import androidx.navigation.compose.composable
-import androidx.navigation.navArgument
-import androidx.navigation.navDeepLink
-import androidx.navigation.toRoute
-import com.sofamaniac.crabir.domain.model.Fullname
+import androidx.navigation3.runtime.deeplink.DeepLinkMatcher
 import com.sofamaniac.crabir.navigation.routes.FullscreenGalleryRoute
 import com.sofamaniac.crabir.navigation.routes.FullscreenImageRoute
 import com.sofamaniac.crabir.navigation.routes.FullscreenVideoRoute
+import com.sofamaniac.crabir.navigation.routes.Route
 import com.sofamaniac.crabir.navigation.routes.SimpleImageRoute
+import com.sofamaniac.crabir.navigation.routes.SimpleVideoRoute
 import com.sofamaniac.crabir.ui.media.SimpleFullscreenImage
-import com.sofamaniac.crabir.ui.media.VerticalSwipeToDismiss
-import com.sofamaniac.crabir.ui.media.image.TransformableImage
 import com.sofamaniac.crabir.ui.media.videoPlayer.FullscreenVideo
 import com.sofamaniac.crabir.ui.post.FullscreenGallery
 import com.sofamaniac.crabir.ui.post.FullscreenImageView
-import kotlin.reflect.typeOf
+import org.koin.core.annotation.KoinExperimentalAPI
+import org.koin.core.qualifier.named
+import org.koin.dsl.module
+import org.koin.dsl.navigation3.navigation
 
-val URLS = listOf(
-    "preview.reddit.com",
-    "preview.redd.it",
-    "i.redd.it"
-)
-
-fun NavGraphBuilder.imagesGraph(navController: NavController) {
-    for (base in URLS) {
-        Log.d("NavGraph", "registering $base/{url}")
-        composable(
-            route = "$base/{url}",
-            deepLinks = listOf(
-                navDeepLink { uriPattern = "$base/{url}" }
-            ),
-            arguments = listOf(
-                navArgument("url") {
-                    type = NavType.StringType
-                },
-            )
-        ) {
-            val url = it.arguments?.getString("url")
-            Log.d("NavGraph", "Opening image: ${url}")
-            if (url != null) {
-                SimpleFullscreenImage("https://i.redd.it/$url")
-            }
-        }
-    }
-    composable<SimpleImageRoute> {
-        val route = it.toRoute<SimpleImageRoute>()
+@OptIn(KoinExperimentalAPI::class)
+val imagesNavigationModule = module {
+    navigation<SimpleImageRoute> { route ->
         SimpleFullscreenImage(route.url)
     }
-    composable<FullscreenImageRoute>(
-        typeMap = mapOf(typeOf<Fullname>() to FullnameType)
-    ) {
-        val route = it.toRoute<FullscreenImageRoute>()
+    single<List<DeepLinkMatcher<Route, *>>>(named<SimpleImageRoute>()) {
+        listOf(SimpleImageRoute.matchers)
+    }
+    navigation<FullscreenImageRoute> { route ->
+        val navigator = LocalNavController.current
         FullscreenImageView(
             route.post,
-            dismiss = { navController.popBackStack() }
+            dismiss = { navigator?.goBack() }
         )
     }
-    composable(
-        route = "i.imgur.com/{filename}", deepLinks = listOf(
-            navDeepLink { uriPattern = "i.imgur.com/{filename}" }
-        )) {
-        val filename = it.arguments?.getString("filename")
-        if (filename != null) {
-            SimpleFullscreenImage("https://i.imgur.com/$filename")
-        }
+    navigation<FullscreenVideoRoute> { route ->
+        val navigator = LocalNavController.current
+        FullscreenVideo(route.post, dismiss = { navigator?.goBack() })
     }
-    composable<FullscreenVideoRoute>(
-        typeMap = mapOf(typeOf<Fullname>() to FullnameType)
-    ) {
-        val route = it.toRoute<FullscreenVideoRoute>()
-        FullscreenVideo(route.post, dismiss = { navController.popBackStack() })
+    navigation<SimpleVideoRoute> { route ->
+        val navigator = LocalNavController.current
+        FullscreenVideo(route.url, dismiss = { navigator?.goBack() })
     }
-    composable(
-        route = "v.redd.it/{url}",
-        deepLinks = listOf(
-            navDeepLink { uriPattern = "v.redd.it/{url}" }
-        ),
-    ) {
-        val url = it.arguments?.getString("url")
-        Log.d("NavGraph", "Opening video: ${url}")
-        if (url != null) {
-            FullscreenVideo("https://v.redd.it/${url}") { navController.popBackStack() }
-        }
+    single<List<DeepLinkMatcher<Route, *>>>(named<SimpleVideoRoute>()) {
+        listOf(SimpleVideoRoute.matchers)
     }
-    composable(
-        route = "v.redd.it/link/{parent}/asset/{id}/HLSPlaylist.m3u8",
-        deepLinks = listOf(
-            navDeepLink { uriPattern = "v.redd.it/link/{parent}/asset/{id}/HLSPlaylist.m3u8" }
-        ),
-    ) {
-        val id = it.arguments?.getString("id")
-        val parent = it.arguments?.getString("parent")
-        Log.d("NavGraph", "Opening video: ${id}")
-        if (id != null) {
-            FullscreenVideo("https://v.redd.it/link/${parent}/asset/${id}/HLSPlaylist.m3u8") { navController.popBackStack() }
-        }
-    }
-    composable<FullscreenGalleryRoute>(
-        typeMap = mapOf(typeOf<Fullname>() to FullnameType)
-    ) {
-        val route = it.toRoute<FullscreenGalleryRoute>()
+    navigation<FullscreenGalleryRoute> { route ->
+        val navigator = LocalNavController.current
         FullscreenGallery(
             route.post,
             initialPage = route.page,
-            dismiss = { navController.popBackStack() })
+            dismiss = { navigator?.goBack() })
     }
-    composable(
-        route = "videoPreview?url={url}",
-        deepLinks = listOf(
-            navDeepLink {
-                uriPattern = "v.redd.it/{url}"
-            }
-        ),
-        arguments = listOf(
-            navArgument("url") {
-                type = NavType.StringType
-            },
-        )
-    ) { navBackStackEntry ->
-        val url = navBackStackEntry.arguments?.getString("url")
-        if (url != null) {
-            VerticalSwipeToDismiss(
-                onDismiss = {
-                    // Why do we need to pop twice?
-                    navController.popBackStack()
-                    navController.popBackStack()
-                },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(color = Color.Black)
-            ) {
-                TransformableImage(
-                    source = "https://v.redd.it/$url",
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize(),
-                    blur = false
-                )
-            }
-        }
-    }
+
 }
+

@@ -55,7 +55,7 @@ fun TextEditor(
             }
 
             is UiState.Done -> {
-                navController?.popBackStack()
+                navController?.goBack()
             }
 
             else -> {}
@@ -65,7 +65,7 @@ fun TextEditor(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopBar(
-                dismiss = { navController?.popBackStack() },
+                dismiss = { navController?.goBack() },
                 submit = { viewModel.submit(name) },
                 loading = uiState is UiState.Loading
             )

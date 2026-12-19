@@ -1,69 +1,42 @@
 package com.sofamaniac.crabir.navigation
 
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.NavType
-import androidx.navigation.compose.composable
-import androidx.navigation.navArgument
-import androidx.navigation.navDeepLink
-import androidx.navigation.toRoute
+import androidx.core.net.toUri
+import androidx.navigation3.runtime.deeplink.DeepLinkMatcher
+import androidx.navigation3.runtime.deeplink.UriDeepLinkMatcher
 import com.sofamaniac.crabir.LocalRedditAccount
 import com.sofamaniac.crabir.navigation.routes.ProfileRoute
+import com.sofamaniac.crabir.navigation.routes.Route
 import com.sofamaniac.crabir.navigation.routes.SavedRoute
+import com.sofamaniac.crabir.navigation.routes.SavedRoute.serializer
 import com.sofamaniac.crabir.ui.user.ProfileTabs
 import com.sofamaniac.crabir.ui.user.ProfileView
+import org.koin.core.annotation.KoinExperimentalAPI
+import org.koin.core.qualifier.named
+import org.koin.dsl.module
+import org.koin.dsl.navigation3.navigation
 
-val baseUrls = listOf("user/{author}", "u/{author}")
-
-fun NavGraphBuilder.profileGraph() {
-    for (url in baseUrls) {
-        composable(
-            route = "/$url",
-            deepLinks = makeDeepLinks<String>(url = url),
-            arguments = listOf(
-                navArgument("author") { type = NavType.StringType }
-            )
-        ) {
-            val params = it.toRoute<ProfileRoute>()
-            ProfileView(
-                params.username
-            )
-        }
-        composable(
-            route = "/$url/{tab}",
-            deepLinks = stringLink(url = "$url/{tab}"),
-            arguments = listOf(
-                navArgument("author") { type = NavType.StringType },
-                navArgument("tab") { type = NavType.StringType }
-            )
-        ) { navBackStackEntry ->
-            val params = navBackStackEntry.arguments
-            val author = params!!.getString("author")!!
-            val tab = ProfileTabs.fromString(params.getString("tab")!!)
-            ProfileView(
-                author,
-                initialTab = tab
-            )
-        }
-    }
-    composable<SavedRoute>(
-        deepLinks = listOf(
-            navDeepLink { uriPattern = SavedRoute.URL }
-        )) {
+@OptIn(KoinExperimentalAPI::class)
+val profileNavigationModule = module {
+    navigation<SavedRoute> {
         val currentAccount = LocalRedditAccount.current
         if (currentAccount.isAnonymous()) {
-            return@composable
+            return@navigation
         }
         ProfileView(
             currentAccount.info?.username,
             initialTab = ProfileTabs.Saved,
         )
     }
-
-    composable<ProfileRoute> {
-        val params = it.toRoute<ProfileRoute>()
+    navigation<ProfileRoute> { params ->
         ProfileView(
             params.username,
             initialTab = params.tab
         )
+    }
+    single<List<DeepLinkMatcher<Route, *>>>(named<ProfileRoute>()) {
+        ProfileRoute.matchers
+    }
+    single<List<DeepLinkMatcher<Route, *>>>(named<SavedRoute>()) {
+        listOf(UriDeepLinkMatcher(SavedRoute.URL.toUri(), serializer()))
     }
 }

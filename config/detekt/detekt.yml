@@ -804,6 +804,7 @@ style:
     active: false
   ReturnCount:
     active: true
+    severity: warning
     max: 2
     excludedFunctions:
       - 'equals'

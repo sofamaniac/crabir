@@ -27,7 +27,7 @@ fun SimpleFullscreenImage(url: String) {
             })
         },
         onDismiss = {
-            navController?.popBackStack()
+            navController?.goBack()
         },
         modifier = Modifier
             .fillMaxSize()

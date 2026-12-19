@@ -1,16 +1,9 @@
 package com.sofamaniac.crabir.navigation
 
 import androidx.compose.runtime.LaunchedEffect
-import androidx.navigation.NavController
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.NavType
-import androidx.navigation.compose.composable
-import androidx.navigation.navArgument
-import androidx.navigation.navDeepLink
-import androidx.navigation.toRoute
+import androidx.navigation3.runtime.deeplink.UriDeepLinkMatcher
 import com.sofamaniac.crabir.LocalFeedSettings
 import com.sofamaniac.crabir.WikiPage
-import com.sofamaniac.crabir.domain.model.Fullname
 import com.sofamaniac.crabir.navigation.routes.DefaultFeedRoute
 import com.sofamaniac.crabir.navigation.routes.MultiInfoRoute
 import com.sofamaniac.crabir.navigation.routes.MultiRoute
@@ -24,16 +17,21 @@ import com.sofamaniac.crabir.ui.postFeed.DefaultFeedView
 import com.sofamaniac.crabir.ui.postFeed.multi.MultiView
 import com.sofamaniac.crabir.ui.postFeed.subreddit.SubredditViewer
 import com.sofamaniac.crabir.ui.user.ProfileTabs
-import kotlin.reflect.typeOf
+import org.koin.core.annotation.KoinExperimentalAPI
+import org.koin.core.qualifier.named
+import org.koin.dsl.module
+import org.koin.dsl.navigation3.navigation
 
-fun NavGraphBuilder.subredditGraph(navController: NavController) {
-    composable<SubredditRoute>
-    { navBackStackEntry ->
-        val subreddit = navBackStackEntry.toRoute<SubredditRoute>().subreddit
+@OptIn(KoinExperimentalAPI::class)
+val subredditNavigationModule = module {
+    navigation<SubredditRoute>
+    { route ->
+        val subreddit = route.subreddit
         if (subreddit.contains("u/")) {
+            val navigator = LocalNavController.current
             LaunchedEffect(subreddit) {
-                navController.popBackStack()
-                navController.navigate(ProfileRoute(subreddit.split("/").last(), ProfileTabs.Posts))
+                navigator?.goBack()
+                navigator?.navigate(ProfileRoute(subreddit.split("/").last(), ProfileTabs.Posts))
             }
         } else {
             SubredditViewer(
@@ -41,63 +39,30 @@ fun NavGraphBuilder.subredditGraph(navController: NavController) {
             )
         }
     }
-
-    composable(
-        route = "/r/{subreddit}/wiki/{page}",
-        deepLinks = stringLink("r/{subreddit}/wiki/{page}"),
-        arguments = listOf(
-            navArgument("subreddit") {
-                type = NavType.StringType
-            },
-            navArgument("page") {
-                type = NavType.StringType
-            }
-        ),
-    ) {
-        val route = it.toRoute<WikiPageRoute>()
-        val subreddit = "/r/${route.subreddit}"
-        WikiPage(subreddit, route.page)
+    single<List<UriDeepLinkMatcher<SubredditRoute>>>(named<SubredditRoute>()) {
+        SubredditRoute.matchers
     }
-    composable(
-        route = "/r/{subreddit}",
-        deepLinks = stringLink("r/{subreddit}") + listOf(
-            navDeepLink { uriPattern = "com.sofamaniac.crabir://r/{subreddit}" }
-        ),
-        arguments = listOf(
-            navArgument("subreddit") {
-                type = NavType.StringType
-            }
-        )
-    ) { navBackStackEntry ->
-        val params = navBackStackEntry.arguments
-        val subreddit = params!!.getString("subreddit")!!
-        SubredditViewer(subreddit = subreddit)
-    }
-    composable<MultiRoute>(
-        typeMap = mapOf(typeOf<Fullname>() to NullableFullnameType)
-    ) { navBackStackEntry ->
-        val multi = navBackStackEntry.toRoute<MultiRoute>()
+    navigation<MultiRoute> { multi ->
         MultiView(
             multi.name
         )
     }
-    composable<SubredditInfoRoute>(
-        typeMap = mapOf(typeOf<Fullname>() to NullableFullnameType)
-    ) { navBackStackEntry ->
-        val subreddit = navBackStackEntry.toRoute<SubredditInfoRoute>()
-        SubredditInfoViewScaffold(subreddit.subreddit)
+    navigation<SubredditInfoRoute> { route ->
+        SubredditInfoViewScaffold(route.subreddit)
     }
 
-    composable<MultiInfoRoute> {
-        val multi = it.toRoute<MultiInfoRoute>()
-        MultiInfo(multi.name)
+    navigation<MultiInfoRoute> { route ->
+        MultiInfo(route.name)
     }
-    composable<DefaultFeedRoute> {
+    navigation<DefaultFeedRoute> {
         val defaultFeed = LocalFeedSettings.current.defaultFeed
         DefaultFeedView(defaultFeed)
     }
-    composable<WikiPageRoute> {
-        val route = it.toRoute<WikiPageRoute>()
+    navigation<WikiPageRoute> { route ->
         WikiPage(route.subreddit, route.page)
     }
+    single<List<UriDeepLinkMatcher<WikiPageRoute>>>(named<WikiPageRoute>()) {
+        WikiPageRoute.matchers
+    }
 }
+

@@ -1,5 +1,9 @@
 package com.sofamaniac.crabir.navigation.routes
 
+import androidx.navigation3.runtime.deeplink.DeepLinkUri
+import androidx.navigation3.runtime.deeplink.UriDeepLinkMatcher
+import com.sofamaniac.crabir.navigation.matchers
+import com.sofamaniac.crabir.prefix
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -16,6 +20,7 @@ class SearchRoute(val subreddit: String = "", val flair: String = "", val initia
     Route {
     companion object {
         const val URL = "crabir://search"
+        val matcher = listOf(UriDeepLinkMatcher(DeepLinkUri("crabir://search"), serializer()))
     }
 }
 
@@ -29,14 +34,24 @@ object HistoryRoute : Route
 /**
  * @param subreddit the prefixed display name of the subreddit
  */
-class SubredditRoute(val subreddit: String) : Route {
-    init {
-        assert(subreddit.contains("/"))
+class SubredditRoute private constructor(val subreddit: String) : Route {
+
+    companion object {
+
+        operator fun invoke(sub: String) = SubredditRoute(subreddit = sub.prefix("r/"))
+
+        val matchers: List<UriDeepLinkMatcher<SubredditRoute>> =
+            matchers("r/{subreddit}")
     }
 }
 
 @Serializable
-class WikiPageRoute(val subreddit: String, val page: String) : Route
+class WikiPageRoute(val subreddit: String, val page: String) : Route {
+    companion object {
+        val matchers: List<UriDeepLinkMatcher<WikiPageRoute>> =
+            matchers("r/{subreddit}/wiki/{page}")
+    }
+}
 
 
 @Serializable

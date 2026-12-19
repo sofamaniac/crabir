@@ -93,7 +93,7 @@ fun MessageEditor(
         topBar = {
             TopAppBar(title = { Text(stringResource(R.string.send_message)) }, navigationIcon = {
                 CloseButton {
-                    navController?.popBackStack()
+                    navController?.goBack()
                 }
             }, actions = {
                 IconButton(onClick = {
@@ -109,7 +109,7 @@ fun MessageEditor(
                                         snackbar.showSnackbar(e.message!!)
                                     }
                                 },
-                            onSuccess = { navController?.popBackStack() }
+                            onSuccess = { navController?.goBack() }
                         )
                     } else {
                         viewModel.sendReply(
@@ -122,7 +122,7 @@ fun MessageEditor(
                                         snackbar.showSnackbar(e.message!!)
                                     }
                                 },
-                            onSuccess = { navController?.popBackStack() }
+                            onSuccess = { navController?.goBack() }
                         )
                     }
                 }) {

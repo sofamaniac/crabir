@@ -2,12 +2,14 @@ package com.sofamaniac.crabir.navigation
 
 import android.util.Log
 import androidx.compose.runtime.compositionLocalOf
-import androidx.navigation.NavController
-import androidx.navigation.NavDeepLink
-import androidx.navigation.navDeepLink
+import androidx.navigation3.runtime.deeplink.DeepLinkUri
+import androidx.navigation3.runtime.deeplink.UriDeepLinkMatcher
+import com.sofamaniac.crabir.navigation.navigator.Navigator
+import com.sofamaniac.crabir.navigation.routes.Route
+import kotlinx.serialization.serializer
 
 
-val LocalNavController = compositionLocalOf<NavController?> { null }
+val LocalNavController = compositionLocalOf<Navigator?> { null }
 val BASE_URLS = listOf(
     "www.reddit.com",
     "old.reddit.com",
@@ -33,30 +35,16 @@ fun String.toLocalUrl(): String {
     }
 }
 
-
-inline fun <reified T : Any> makeDeepLinks(url: String): List<NavDeepLink> {
-    val links = BASE_URLS.map {
-        navDeepLink<T>(basePath = "$it/$url")
-    }
-    val linksTrailing = BASE_URLS.map {
-        navDeepLink<T>(basePath = "$it/$url/")
-    }
-    Log.d("makeDeepLinks", "Generating links for $url")
-    for (link in links) {
-        Log.d("makeDeepLinks", link.uriPattern.toString())
-    }
-    return links + linksTrailing
-}
-
-fun stringLink(url: String): List<NavDeepLink> {
+inline fun <reified T : Route> matchers(url: String): List<UriDeepLinkMatcher<T>> {
     val url = url.removePrefix("/").removeSuffix("/")
-    val links = BASE_URLS.map {
-        navDeepLink { uriPattern = "$it/$url" }
+    val links: List<UriDeepLinkMatcher<T>> = BASE_URLS.map {
+        UriDeepLinkMatcher(DeepLinkUri("$it/$url"), serializer())
     }
-    val linksTrailing = BASE_URLS.map { navDeepLink { uriPattern = "$it/$url/" } }
+    val linksTrailing: List<UriDeepLinkMatcher<T>> =
+        BASE_URLS.map { UriDeepLinkMatcher(DeepLinkUri("$it/$url/"), serializer()) }
     Log.d("makeDeepLinks", "Generating links for $url")
     for (link in links) {
-        Log.d("makeDeepLinks", link.uriPattern.toString())
+        Log.d("makeDeepLinks", link.toString())
     }
     return links + linksTrailing
 }

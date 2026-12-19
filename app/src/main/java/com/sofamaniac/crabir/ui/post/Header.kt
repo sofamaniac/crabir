@@ -31,6 +31,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import com.sofamaniac.crabir.LocalPostSettings
 import com.sofamaniac.crabir.LocalTheme
 import com.sofamaniac.crabir.R
@@ -69,7 +70,7 @@ fun PostHeader(
             val navigateToSubreddit = {
                 if (post.subredditDetails?.subredditType == "user") {
                     navController?.navigate(
-                        post.subredditDetails.url
+                        post.subredditDetails.url.toUri()
                     )
                 } else {
                     navController?.navigate(SubredditRoute(post.subreddit.subredditPrefixed))
