@@ -33,8 +33,8 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun ApiSettingsPage(
-    navigateBack: () -> Unit,
     accountConfigurationViewModel: AccountConfigurationViewModel = koinViewModel(),
+    navigateBack: () -> Unit,
 ) {
     val context = LocalContext.current
     val datastore = remember(context) { context.apiSettingsDataStore }

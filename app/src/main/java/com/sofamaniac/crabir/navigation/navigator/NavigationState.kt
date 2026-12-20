@@ -14,11 +14,11 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
-import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.runtime.serialization.NavKeySerializer
 import androidx.savedstate.compose.serialization.serializers.MutableStateSerializer
 import com.sofamaniac.crabir.navigation.routes.Route
+import kotlinx.serialization.serializer
 
 /**
  * Create a navigation state that persists config changes and process death.
@@ -37,7 +37,7 @@ fun rememberNavigationState(
     }
 
     val backStacks =
-        topLevelRoutes.associateWith { key -> rememberNavBackStack(key) as NavBackStack<Route> }
+        topLevelRoutes.associateWith { key -> rememberRouteNavBackStack(key) }
 
     return remember(startRoute, topLevelRoutes) {
         NavigationState(
@@ -45,6 +45,14 @@ fun rememberNavigationState(
             topLevelRoute = topLevelRoute,
             backStacks = backStacks
         )
+    }
+}
+
+
+@Composable
+fun rememberRouteNavBackStack(vararg elements: Route): NavBackStack<Route> {
+    return rememberSerializable(serializer = serializer()) {
+        NavBackStack(*elements)
     }
 }
 

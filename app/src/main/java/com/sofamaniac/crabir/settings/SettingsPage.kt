@@ -2,7 +2,6 @@ package com.sofamaniac.crabir.settings
 
 import android.annotation.SuppressLint
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -25,15 +24,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
-import androidx.compose.material3.adaptive.layout.AnimatedPane
-import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
-import androidx.compose.material3.adaptive.navigation.BackNavigationBehavior
-import androidx.compose.material3.adaptive.navigation.NavigableListDetailPaneScaffold
-import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
@@ -48,17 +43,6 @@ import com.sofamaniac.crabir.data.local.dao.VisitedPostsDao
 import com.sofamaniac.crabir.data.remote.interceptors.CountInterceptor
 import com.sofamaniac.crabir.navigation.LocalNavController
 import com.sofamaniac.crabir.navigation.routes.SettingsRoute
-import com.sofamaniac.crabir.settings.api.ApiSettingsPage
-import com.sofamaniac.crabir.settings.comments.CommentsSettingsPage
-import com.sofamaniac.crabir.settings.data.DataSettingsPage
-import com.sofamaniac.crabir.settings.feedSettings.FeedSettingsPage
-import com.sofamaniac.crabir.settings.filters.FiltersSettingsPage
-import com.sofamaniac.crabir.settings.history.HistorySettingsPage
-import com.sofamaniac.crabir.settings.lateralMenu.LateralMenuSettingsPage
-import com.sofamaniac.crabir.settings.post.PostSettingsPage
-import com.sofamaniac.crabir.settings.theme.ThemeEditor
-import com.sofamaniac.crabir.settings.theme.ThemeSettingsPage
-import com.sofamaniac.crabir.settings.views.ViewsSettingsPage
 import com.sofamaniac.crabir.ui.components.BackButton
 import com.sofamaniac.crabir.ui.components.ListItem
 import kotlinx.coroutines.Dispatchers
@@ -138,152 +122,42 @@ fun constructSettingsItems(): List<SettingsPageItem> {
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
-fun SettingsPageAdaptive(route: SettingsRoute?) {
-    val navigator = rememberListDetailPaneScaffoldNavigator<SettingsRoute>()
-    val scope = rememberCoroutineScope()
+fun SettingsPageAdaptive() {
     val settingsItems = constructSettingsItems()
-    LaunchedEffect(route) {
-        when (route) {
-            is SettingsRoute.ExtraRoute -> {
-                navigator.navigateTo(ListDetailPaneScaffoldRole.Extra, route)
-            }
-
-            is SettingsRoute.DetailsRoute -> {
-                navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, route)
-            }
-
-            else -> {}
-        }
-    }
-    val navController = LocalNavController.current
+    val navigator = LocalNavController.current
+    var selected by remember { mutableStateOf<SettingsRoute>(SettingsRoute.General.Main) }
     Surface(modifier = Modifier.fillMaxSize()) {
-        NavigableListDetailPaneScaffold(
-            navigator = navigator,
-            listPane = {
-                AnimatedPane {
-                    val selected = navigator.currentDestination?.contentKey
-                    Scaffold(
-                        topBar = {
-                            TopAppBar(
-                                title = { Text(stringResource(R.string.settings_title)) },
-                                navigationIcon = {
-                                    BackButton { navController?.goBack() }
-                                }
-                            )
-                        },
-                    ) { padding ->
-                        LazyColumn(
-                            modifier = Modifier.padding(padding),
-                        ) {
-                            items(settingsItems.size) { index ->
-                                val item = settingsItems[index]
-                                ListItem(
-                                    selected = selected == item.route,
-                                    leadingContent = { Icon(item.icon, contentDescription = null) },
-                                    content = { Text(stringResource(item.title)) },
-                                    onClick = {
-                                        scope.launch {
-                                            navigator.navigateTo(
-                                                ListDetailPaneScaffoldRole.Detail,
-                                                item.route
-                                            )
-                                        }
-                                    }
-                                )
-                            }
-                        }
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text(stringResource(R.string.settings_title)) },
+                    navigationIcon = {
+                        BackButton { navigator?.goBack() }
                     }
-                }
+                )
             },
-            detailPane = {
-                AnimatedPane() {
-                    val route = navigator.currentDestination?.contentKey
-                    if (route !is SettingsRoute.DetailsRoute) {
-                        Box(modifier = Modifier)
-                    } else {
-                        SettingsDetailPane(
-                            route,
-                            {
-                                scope.launch {
-                                    navigator.navigateTo(
-                                        ListDetailPaneScaffoldRole.Extra,
-                                        it
-                                    )
-                                }
-                            },
-                            {
-                                scope.launch {
-                                    navigator.navigateBack(
-                                        BackNavigationBehavior.PopUntilScaffoldValueChange
-                                    )
-                                }
-                            }
-                        )
-                    }
-                }
-            },
-            extraPane = {
-                val route = navigator.currentDestination?.contentKey
-                AnimatedPane() {
-                    if (route !is SettingsRoute.ExtraRoute) return@AnimatedPane
-                    SettingsExtraPane(
-                        route,
-                        {
-                            scope.launch {
-                                navigator.navigateBack(
-                                    BackNavigationBehavior.PopUntilScaffoldValueChange
-                                )
-                            }
+        ) { padding ->
+            LazyColumn(
+                modifier = Modifier.padding(padding),
+            ) {
+                items(settingsItems.size) { index ->
+                    val item = settingsItems[index]
+                    ListItem(
+                        selected = selected == item.route,
+                        leadingContent = { Icon(item.icon, contentDescription = null) },
+                        content = { Text(stringResource(item.title)) },
+                        onClick = {
+                            navigator?.navigate(item.route)
+                            selected = item.route
                         }
                     )
                 }
             }
-        )
+        }
+
     }
 }
 
-@Composable
-fun SettingsDetailPane(
-    route: SettingsRoute.DetailsRoute,
-    navigateTo: (SettingsRoute) -> Unit,
-    navigateBack: () -> Unit,
-) {
-    when (route) {
-        SettingsRoute.Api -> ApiSettingsPage(navigateBack)
-        SettingsRoute.Data -> DataSettingsPage(navigateBack)
-        SettingsRoute.DebugOptions -> DebugOptionsView()
-        SettingsRoute.Filters -> FiltersSettingsPage(navigateBack)
-        is SettingsRoute.General -> GeneralSettingsPage(route, navigateTo, navigateBack)
-        SettingsRoute.History -> HistorySettingsPage(navigateBack)
-        SettingsRoute.Licenses -> LicensePage(navigateBack)
-        is SettingsRoute.Theme -> ThemeSettingsPage(navigateTo, navigateBack)
-    }
-}
-
-@Composable
-fun SettingsExtraPane(route: SettingsRoute.ExtraRoute, navigateBack: () -> Unit) {
-    when (route) {
-        is SettingsRoute.General -> GeneralExtraPane(route as SettingsRoute.General, navigateBack)
-        SettingsRoute.Theme.Editor -> ThemeEditor(navigateBack)
-    }
-
-}
-
-@Composable
-fun GeneralExtraPane(
-    route: SettingsRoute.General,
-    navigateBack: () -> Unit,
-) {
-    when (route) {
-        SettingsRoute.General.Feeds -> FeedSettingsPage(navigateBack)
-        SettingsRoute.General.Posts -> PostSettingsPage(navigateBack)
-        SettingsRoute.General.Views -> ViewsSettingsPage(navigateBack)
-        SettingsRoute.General.Comments -> CommentsSettingsPage(navigateBack)
-        SettingsRoute.General.LateralMenu -> LateralMenuSettingsPage(navigateBack)
-        SettingsRoute.General.Main -> throw IllegalStateException("route is ExtraRoute")
-    }
-
-}
 
 @Composable
 fun GeneralSettingsPage(

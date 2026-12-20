@@ -16,7 +16,13 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.VerticalDragHandle
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.layout.rememberPaneExpansionState
+import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -25,6 +31,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.core.net.toUri
@@ -33,6 +40,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation3.scene.DialogSceneStrategy
+import androidx.navigation3.scene.SceneStrategy
+import androidx.navigation3.scene.SinglePaneSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
@@ -210,10 +219,11 @@ fun MainScreen(
                     }
                     SetShortcuts()
                     val entryProvider = koinEntryProvider<Route>()
+                    val sceneStrategies = rememberStrategies()
                     NavDisplay(
                         entries = navController.state.toEntries(entryProvider),
                         onBack = { navController.goBack() },
-                        sceneStrategies = remember { listOf(DialogSceneStrategy()) },
+                        sceneStrategies = sceneStrategies,
                     )
                     //                    NavigationGraph(
                     //                        navController,
@@ -225,3 +235,33 @@ fun MainScreen(
 }
 
 
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+@Composable
+fun rememberStrategies(): List<SceneStrategy<Route>> {
+    val paneHandleState = rememberPaneExpansionState()
+    paneHandleState.setFirstPaneProportion(0.5f)
+    val listDetailStrategy = rememberListDetailSceneStrategy<Route>(
+        paneExpansionDragHandle = { state ->
+            val interactionSource = remember { MutableInteractionSource() }
+            VerticalDragHandle(
+                interactionSource = interactionSource,
+                modifier = Modifier.paneExpansionDraggable(
+                    state,
+                    LocalMinimumInteractiveComponentSize.current,
+                    interactionSource,
+                ),
+            )
+        },
+        paneExpansionState = paneHandleState
+    )
+    val singlePaneStrategy = remember { SinglePaneSceneStrategy<Route>() }
+    val dialogStrategy = remember { DialogSceneStrategy<Route>() }
+    val splitScreen = LocalViewSettings.current.splitScreenEnabled
+    val strategies = remember(splitScreen, listDetailStrategy, singlePaneStrategy) {
+        val baseStrategies = listOf(dialogStrategy)
+        if (splitScreen) baseStrategies + listDetailStrategy
+        else baseStrategies
+    }
+    Log.d("rememberStrategies", "strategies: $strategies")
+    return strategies
+}

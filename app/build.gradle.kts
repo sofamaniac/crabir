@@ -102,6 +102,7 @@ tasks.preBuild {
 
 dependencies {
 
+    implementation(libs.androidx.compose.adaptive.navigation3)
     implementation(libs.androidx.documentfile)
     implementation(libs.androidx.work.runtime.ktx)
     lintChecks(project(":lint-rules"))
@@ -138,8 +139,6 @@ dependencies {
 
 
     implementation(libs.androidx.compose.foundation.layout)
-    implementation(libs.androidx.compose.adaptive.layout)
-    implementation(libs.androidx.compose.adaptive.navigation)
     ksp(libs.kotlin.metadata.jvm)
 
 

@@ -33,7 +33,7 @@ class Navigator(val state: NavigationState, val matchers: List<DeepLinkMatcher<R
         }
     }
 
-    fun navigate(route: Uri, clearBackStack: Boolean = false) {
+    fun navigate(route: Uri, clearBackStack: Boolean = false): Boolean {
         val request = DeepLinkRequest(route)
         val result = matchers.firstNotNullOfOrNull { matcher ->
             Log.d("Navigator", "handleDeepLink: matching $request with $matcher")
@@ -41,7 +41,7 @@ class Navigator(val state: NavigationState, val matchers: List<DeepLinkMatcher<R
         }
         if (result == null) {
             Log.d("Navigator", "handleDeepLink: no match found")
-            return
+            return false
         }
 
         val currentStack = state.backStacks[state.topLevelRoute]
@@ -50,13 +50,15 @@ class Navigator(val state: NavigationState, val matchers: List<DeepLinkMatcher<R
             currentStack.clear()
         }
         currentStack.add(result.key)
+        return true
     }
 
-    fun handleDeepLink(intent: Intent) {
+    /** returns true if the intent was successfully handled. */
+    fun handleDeepLink(intent: Intent): Boolean {
         if (intent.data == null && intent.extras == null) {
             Log.d("Navigator", "handleDeepLink: intent has no data")
-            return
+            return true
         }
-        navigate(intent.data!!)
+        return navigate(intent.data!!)
     }
 }

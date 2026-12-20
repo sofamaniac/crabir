@@ -1,25 +1,18 @@
 package com.sofamaniac.crabir.ui.postFeed
 
 import android.os.Parcelable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDragHandle
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
-import androidx.compose.material3.adaptive.layout.AnimatedPane
-import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
-import androidx.compose.material3.adaptive.navigation.NavigableListDetailPaneScaffold
-import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,16 +25,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.sofamaniac.crabir.LocalTheme
-import com.sofamaniac.crabir.LocalViewSettings
 import com.sofamaniac.crabir.R
 import com.sofamaniac.crabir.domain.model.Kind
 import com.sofamaniac.crabir.domain.model.votable.post.PostData
+import com.sofamaniac.crabir.navigation.LocalNavController
+import com.sofamaniac.crabir.navigation.routes.PostRoute
 import com.sofamaniac.crabir.settings.filters.rememberPostsFilter
 import com.sofamaniac.crabir.ui.components.ThemedScaffold
 import com.sofamaniac.crabir.ui.drawer.DrawerContent
 import com.sofamaniac.crabir.ui.postFeed.components.BottomSheet
 import com.sofamaniac.crabir.ui.postFeed.components.Fab
-import com.sofamaniac.crabir.ui.thread.ThreadView
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
@@ -74,79 +67,29 @@ fun FullFeedView(
     feedInfo: (@Composable () -> Unit)? = null,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
     val theme = LocalTheme.current
-    val viewSettings = LocalViewSettings.current
 
     LaunchedEffect(filter) {
         viewModel.updateFilters(filter)
     }
 
-    val navigator = rememberListDetailPaneScaffoldNavigator<FeedViewRoute>()
-    val enableDrawer = navigator.currentDestination?.contentKey !is FeedViewRoute.Post
     ModalNavigationDrawer(
-        gesturesEnabled = enableDrawer,
         drawerState = drawerState,
         drawerContent = {
             DrawerContent(drawerState, snackbarHostState = snackbarHostState)
         },
     ) {
         Surface(color = theme.cardBackground) {
-            NavigableListDetailPaneScaffold(
-                navigator = navigator,
-                paneExpansionDragHandle = { state ->
-                    val interactionSource = remember { MutableInteractionSource() }
-                    VerticalDragHandle(
-                        interactionSource = interactionSource,
-                        modifier = Modifier.paneExpansionDraggable(
-                            state,
-                            LocalMinimumInteractiveComponentSize.current,
-                            interactionSource,
-                        ),
-                    )
-                },
-                listPane = {
-                    AnimatedPane {
-                        val route = navigator.currentDestination?.contentKey
-                        val showFeed =
-                            (route !is FeedViewRoute.Post || viewSettings.splitScreenEnabled)
-                        if (showFeed) {
-                            FeedView(
-                                snackbarHostState,
-                                topBar,
-                                bottomBar,
-                                viewModel,
-                                modifier,
-                                viewEntity,
-                                createPost,
-                                filter,
-                                feedInfo,
-                                navigate = { route ->
-                                    scope.launch {
-                                        navigator.navigateTo(
-                                            ListDetailPaneScaffoldRole.Detail,
-                                            route
-                                        )
-                                    }
-                                }
-                            )
-                        }
-                    }
-                },
-                detailPane = {
-                    AnimatedPane {
-                        val route = navigator.currentDestination?.contentKey
-                        if (route is FeedViewRoute.Post) {
-                            ThreadView(permalink = route.permalink, dismiss = {
-                                scope.launch {
-                                    navigator.navigateBack()
-                                }
-                            })
-                        } else if (viewSettings.splitScreenEnabled) {
-                            SplitScreenPlaceHolder()
-                        }
-                    }
-                }
+            FeedView(
+                snackbarHostState,
+                topBar,
+                bottomBar,
+                viewModel,
+                modifier,
+                viewEntity,
+                createPost,
+                filter,
+                feedInfo,
             )
         }
     }
@@ -154,11 +97,14 @@ fun FullFeedView(
 
 @Composable
 internal fun SplitScreenPlaceHolder() {
-    Box(modifier = Modifier.fillMaxSize()) {
-        Text(
-            stringResource(R.string.split_screen_placeholder),
-            modifier = Modifier.align(Alignment.Center)
-        )
+    val theme = LocalTheme.current
+    Surface(color = theme.cardBackground) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Text(
+                stringResource(R.string.split_screen_placeholder),
+                modifier = Modifier.align(Alignment.Center)
+            )
+        }
     }
 }
 
@@ -180,6 +126,7 @@ private fun FeedView(
     var showBottomSheet by remember { mutableStateOf(false) }
     val bottomSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     val scope = rememberCoroutineScope()
+    val navigator = LocalNavController.current
 
     ThemedScaffold(
         snackbarHostState = snackbarHostState,
@@ -209,6 +156,7 @@ private fun FeedView(
                 showHidden = false,
                 view = viewEntity?.view,
                 onClick = {
+                    navigator?.navigate(PostRoute(post.permalink))
                     navigate(FeedViewRoute.Post(post.permalink))
                 }
             )

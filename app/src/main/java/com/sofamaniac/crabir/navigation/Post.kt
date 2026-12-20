@@ -1,5 +1,7 @@
 package com.sofamaniac.crabir.navigation
 
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.deeplink.UriDeepLinkMatcher
 import com.sofamaniac.crabir.navigation.navigator.Navigator
@@ -36,9 +38,9 @@ fun EntryProviderScope<Route>.postGraph(navigator: Navigator) {
     }
 }
 
-@OptIn(KoinExperimentalAPI::class)
+@OptIn(KoinExperimentalAPI::class, ExperimentalMaterial3AdaptiveApi::class)
 val postNavigationModule = module {
-    navigation<PostRoute> { route ->
+    navigation<PostRoute>(metadata = ListDetailSceneStrategy.detailPane()) { route ->
         val navigator = LocalNavController.current
         ThreadView(
             permalink = route.postPermalink,

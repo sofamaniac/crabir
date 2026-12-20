@@ -1,6 +1,5 @@
 package com.sofamaniac.crabir.ui.postFeed.subreddit
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,9 +9,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHostState
@@ -20,13 +17,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.VerticalDragHandle
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
-import androidx.compose.material3.adaptive.layout.AnimatedPane
-import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
-import androidx.compose.material3.adaptive.navigation.NavigableListDetailPaneScaffold
-import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.rememberTopAppBarState
@@ -51,6 +43,8 @@ import com.sofamaniac.crabir.domain.model.SubredditData
 import com.sofamaniac.crabir.domain.model.votable.post.PostData
 import com.sofamaniac.crabir.navigation.LocalNavController
 import com.sofamaniac.crabir.navigation.routes.PostCreatorRoute
+import com.sofamaniac.crabir.navigation.routes.PostRoute
+import com.sofamaniac.crabir.navigation.routes.SubredditInfoRoute
 import com.sofamaniac.crabir.settings.filters.rememberPostsFilter
 import com.sofamaniac.crabir.ui.components.TabBar
 import com.sofamaniac.crabir.ui.components.ThemedScaffold
@@ -67,7 +61,6 @@ import com.sofamaniac.crabir.ui.postFeed.components.TopBar
 import com.sofamaniac.crabir.ui.postFeed.defaultCommunityEntity
 import com.sofamaniac.crabir.ui.postFeed.getCommunitySort
 import com.sofamaniac.crabir.ui.postFeed.getCommunityView
-import com.sofamaniac.crabir.ui.thread.ThreadView
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -167,88 +160,44 @@ private fun SubredditScaffold(
             bottomSheetState.hide()
         }
     }
+    val navigator = LocalNavController.current
+    LaunchedEffect(Unit) {
+        if (feedInfo != null) {
+            navigator?.navigate(SubredditInfoRoute(feedInfo.displayNamePrefixed))
+        }
+    }
 
     val navController = LocalNavController.current
     val snackbarHostState = remember { SnackbarHostState() }
     val viewSettings = LocalViewSettings.current
 
-    val navigator = rememberListDetailPaneScaffoldNavigator<FeedViewRoute>()
     val isLarge = currentWindowAdaptiveInfoV2().windowSizeClass.isWidthAtLeastBreakpoint(
         WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND
     )
-    val enableDrawer = navigator.currentDestination?.contentKey !is FeedViewRoute.Post
     val infoSettings = LocalPostSettings.current.infoSettings.copy(clickableCommunity = false)
     CompositionLocalProvider(LocalPostSettings provides LocalPostSettings.current.copy(infoSettings = infoSettings)) {
         ModalNavigationDrawer(
-            gesturesEnabled = enableDrawer,
             drawerState = drawerState,
             drawerContent = {
                 DrawerContent(drawerState, snackbarHostState = snackbarHostState)
             },
         ) {
-            NavigableListDetailPaneScaffold(
-                navigator = navigator,
-                paneExpansionDragHandle = { state ->
-                    val interactionSource = remember { MutableInteractionSource() }
-                    VerticalDragHandle(
-                        interactionSource = interactionSource,
-                        modifier = Modifier.paneExpansionDraggable(
-                            state,
-                            LocalMinimumInteractiveComponentSize.current,
-                            interactionSource,
-                        ),
-                    )
-                },
-                listPane = {
-                    AnimatedPane {
-                        val route = navigator.currentDestination?.contentKey
-                        val showFeed = (route == null || viewSettings.splitScreenEnabled)
-                        if (showFeed) {
-                            SubredditListPane(
-                                isLarge = isLarge && viewSettings.splitScreenEnabled,
-                                topBar = topBar,
-                                bottomBar = bottomBar,
-                                viewModel = viewModel,
-                                modifier = modifier,
-                                snackbarHostState = snackbarHostState,
-                                viewEntity = viewEntity,
-                                filter = filter,
-                                feedInfo = feedInfo,
-                                showBottomSheet = {
-                                    scope.launch {
-                                        bottomSheetState.show()
-                                        viewModel.createPost()
-                                    }
-                                },
-                                navigate = {
-                                    scope.launch {
-                                        navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, it)
-                                    }
-                                }
-                            )
-                        }
+            SubredditListPane(
+                isLarge = isLarge && viewSettings.splitScreenEnabled,
+                topBar = topBar,
+                bottomBar = bottomBar,
+                viewModel = viewModel,
+                modifier = modifier,
+                snackbarHostState = snackbarHostState,
+                viewEntity = viewEntity,
+                filter = filter,
+                feedInfo = feedInfo,
+                showBottomSheet = {
+                    scope.launch {
+                        bottomSheetState.show()
+                        viewModel.createPost()
                     }
                 },
-                detailPane = {
-                    AnimatedPane {
-                        val route = navigator.currentDestination?.contentKey
-                        if (route is FeedViewRoute.Post) {
-                            ThreadView(permalink = route.permalink, dismiss = {
-                                scope.launch {
-                                    navigator.navigateBack()
-                                }
-                            })
-                        } else if (viewSettings.splitScreenEnabled && isLarge && feedInfo != null) {
-                            Scaffold { padding ->
-                                SubredditInfoView(
-                                    feedInfo,
-                                    viewModel,
-                                    modifier = modifier.padding(padding)
-                                )
-                            }
-                        }
-                    }
-                }
             )
 
             if (showBottomSheet) {
@@ -317,15 +266,14 @@ private fun SubredditListPane(
         if (!isLarge) {
             TabbedView(
                 viewModel,
-                viewEntity,
-                filter,
-                feedInfo,
-                feedInfoView,
-                navigate,
+                viewEntity = viewEntity,
+                filter = filter,
+                feedInfo = feedInfo,
+                feedInfoView = feedInfoView,
                 modifier = Modifier.padding(innerPadding)
             )
         } else {
-            PostFeedViewer(viewModel, viewEntity, filter, feedInfoView, navigate)
+            PostFeedViewer(viewModel, viewEntity, filter = filter, feedInfoView = feedInfoView)
         }
     }
 }
@@ -333,12 +281,11 @@ private fun SubredditListPane(
 @Composable
 private fun TabbedView(
     viewModel: SubredditViewModel,
+    modifier: Modifier = Modifier,
     viewEntity: ViewFull? = null,
     filter: (PostData) -> Boolean = rememberPostsFilter(),
     feedInfo: SubredditData? = null,
     feedInfoView: @Composable (() -> Unit)? = null,
-    navigate: (FeedViewRoute) -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     val pagerState = rememberPagerState(pageCount = { 2 })
     val scope = rememberCoroutineScope()
@@ -371,7 +318,6 @@ private fun TabbedView(
                     viewEntity,
                     filter,
                     feedInfoView,
-                    navigate
                 )
             } else {
                 SubredditInfoView(feedInfo, viewModel)
@@ -387,8 +333,8 @@ private fun PostFeedViewer(
     viewEntity: ViewFull?,
     filter: (PostData) -> Boolean,
     feedInfoView: @Composable (() -> Unit)? = null,
-    navigate: (FeedViewRoute) -> Unit = {},
 ) {
+    val navigator = LocalNavController.current
     PostFeedViewer(
         viewModel,
         viewEntity = viewEntity,
@@ -400,7 +346,7 @@ private fun PostFeedViewer(
             isMostVisible = isMosVisible,
             showHidden = false,
             view = viewEntity?.view,
-            onClick = { navigate(FeedViewRoute.Post(post.permalink)) }
+            onClick = { navigator?.navigate(PostRoute(post.permalink)) }
         )
     }
 }
