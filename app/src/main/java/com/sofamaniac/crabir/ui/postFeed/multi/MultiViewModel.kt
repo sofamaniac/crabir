@@ -5,6 +5,7 @@ import com.sofamaniac.crabir.data.local.dao.VisitedPostsDao
 import com.sofamaniac.crabir.data.remote.dto.MultiData
 import com.sofamaniac.crabir.data.remote.dto.Timeframe
 import com.sofamaniac.crabir.data.remote.dto.post.Sort
+import com.sofamaniac.crabir.domain.model.RedditAccount
 import com.sofamaniac.crabir.domain.repository.feed.MultiCache
 import com.sofamaniac.crabir.domain.repository.feed.MultiPostsRepository
 import com.sofamaniac.crabir.ui.postFeed.PostFeedViewModel
@@ -23,12 +24,14 @@ class MultiViewModel(
     @InjectedParam slug: String,
     @InjectedParam initialSort: Sort,
     @InjectedParam initialTimeframe: Timeframe?,
+    @InjectedParam account: RedditAccount,
 ) : PostFeedViewModel<MultiData>(
     repository,
     visitedPostsDao,
     cache,
     initialSort = initialSort,
     initialTimeframe = initialTimeframe,
+    account = account,
 ) {
     private val _info = MutableStateFlow<MultiData?>(null)
     val info = _info.asStateFlow()

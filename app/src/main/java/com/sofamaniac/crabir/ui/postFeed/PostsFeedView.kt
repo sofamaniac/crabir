@@ -43,6 +43,7 @@ import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.sofamaniac.crabir.LocalHistorySettings
+import com.sofamaniac.crabir.LocalRedditAccount
 import com.sofamaniac.crabir.LocalTheme
 import com.sofamaniac.crabir.LocalViewSettings
 import com.sofamaniac.crabir.PreviewLocalComposition
@@ -101,6 +102,11 @@ fun <T : VotableData> PostFeedViewer(
             listState.scrollToItem(0)
             viewModel.needScrollToTop = false
         }
+    }
+
+    val account = LocalRedditAccount.current
+    LaunchedEffect(account) {
+        viewModel.setAccount(account)
     }
 
     val mostVisibleItemKey by remember(listState) {

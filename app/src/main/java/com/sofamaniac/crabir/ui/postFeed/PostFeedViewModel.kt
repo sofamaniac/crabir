@@ -23,6 +23,7 @@ import com.sofamaniac.crabir.data.remote.dto.Timeframe
 import com.sofamaniac.crabir.data.remote.dto.post.Sort
 import com.sofamaniac.crabir.domain.model.CommunityData
 import com.sofamaniac.crabir.domain.model.Fullname
+import com.sofamaniac.crabir.domain.model.RedditAccount
 import com.sofamaniac.crabir.domain.model.votable.VotableData
 import com.sofamaniac.crabir.domain.model.votable.post.DUMMY_POST
 import com.sofamaniac.crabir.domain.model.votable.post.PostData
@@ -55,6 +56,8 @@ interface FeedViewModelInterface<T : VotableData> {
     fun refresh()
 
     fun isPostRead(post: PostData): Boolean
+
+    fun setAccount(account: RedditAccount)
 }
 
 object FeedViewModelInterfacePreview : FeedViewModelInterface<PostData> {
@@ -83,6 +86,8 @@ object FeedViewModelInterfacePreview : FeedViewModelInterface<PostData> {
     override fun isPostRead(post: PostData): Boolean {
         return false
     }
+
+    override fun setAccount(account: RedditAccount) = Unit
 }
 
 abstract class PostFeedViewModel<T : CommunityData>(
@@ -91,6 +96,7 @@ abstract class PostFeedViewModel<T : CommunityData>(
     private val communityRepository: CommunityCache<T>,
     initialSort: Sort,
     initialTimeframe: Timeframe?,
+    private var account: RedditAccount,
 ) : ViewModel(), FeedViewModelInterface<PostData> {
 
     override val listState = LazyStaggeredGridState()
@@ -117,6 +123,12 @@ abstract class PostFeedViewModel<T : CommunityData>(
         needScrollToTop = true
         feedSource?.invalidate()
         repository.refresh()
+    }
+
+    override fun setAccount(account: RedditAccount) {
+        if (this.account == account) return
+        this.account = account
+        refresh()
     }
 
     private var feedSource: FeedSource<FeedParams, PostData>? = null

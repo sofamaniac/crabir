@@ -5,6 +5,7 @@ import com.sofamaniac.crabir.data.local.dao.VisitedPostsDao
 import com.sofamaniac.crabir.data.remote.dto.Timeframe
 import com.sofamaniac.crabir.data.remote.dto.post.Sort
 import com.sofamaniac.crabir.data.remote.reddit.SubscribeAction
+import com.sofamaniac.crabir.domain.model.RedditAccount
 import com.sofamaniac.crabir.domain.model.SubredditData
 import com.sofamaniac.crabir.domain.repository.SubredditRepository
 import com.sofamaniac.crabir.domain.repository.SubscriptionsRepository
@@ -29,12 +30,14 @@ class SubredditViewModel(
     @InjectedParam slug: String,
     @InjectedParam initialSort: Sort,
     @InjectedParam initialTimeframe: Timeframe?,
+    @InjectedParam account: RedditAccount,
 ) : PostFeedViewModel<SubredditData>(
     postRepository,
     visitedPostsDao,
     cache,
     initialSort,
-    initialTimeframe
+    initialTimeframe,
+    account,
 ), SubredditActions {
 
     val info = subRepository.info.asStateFlow()

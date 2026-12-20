@@ -36,6 +36,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.window.core.layout.WindowSizeClass
 import com.sofamaniac.crabir.LocalPostSettings
+import com.sofamaniac.crabir.LocalRedditAccount
 import com.sofamaniac.crabir.LocalTheme
 import com.sofamaniac.crabir.LocalViewSettings
 import com.sofamaniac.crabir.R
@@ -73,14 +74,17 @@ fun SubredditViewer(
 ) {
 
     val initialSort: SortFull = getCommunitySort(subreddit)
+    val account = LocalRedditAccount.current
     val viewModel: SubredditViewModel =
         koinViewModel(key = subreddit) {
             parametersOf(
                 subreddit,
                 initialSort.sort,
                 initialSort.timeframe,
+                account,
             )
         }
+
     SubredditViewer(subreddit, modifier, viewModel = viewModel, tabSelected = tabSelected)
 }
 

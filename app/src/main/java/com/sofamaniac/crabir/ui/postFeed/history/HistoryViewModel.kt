@@ -10,9 +10,9 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.filter
 import com.sofamaniac.crabir.data.local.dao.CommunityDao
-import com.sofamaniac.crabir.data.local.dao.VisitedPostsDao
 import com.sofamaniac.crabir.data.local.entities.CommunityViewEntity
 import com.sofamaniac.crabir.domain.model.Fullname
+import com.sofamaniac.crabir.domain.model.RedditAccount
 import com.sofamaniac.crabir.domain.model.SubredditData
 import com.sofamaniac.crabir.domain.model.votable.post.PostData
 import com.sofamaniac.crabir.domain.repository.accounts.AccountsRepository
@@ -39,7 +39,6 @@ import org.koin.core.annotation.KoinViewModel
 @KoinViewModel
 class HistoryViewModel(
     private val repository: HistoryRepository,
-    visitedPostsDao: VisitedPostsDao,
     private val communityRepository: CommunityDao<SubredditData>,
     accountsRepository: AccountsRepository,
 ) : ViewModel(), FeedViewModelInterface<PostData> {
@@ -66,6 +65,8 @@ class HistoryViewModel(
         feedSource?.invalidate()
         repository.refresh()
     }
+
+    override fun setAccount(account: RedditAccount) = Unit
 
     private var feedSource: FeedSource<HistoryParams, PostData>? = null
 

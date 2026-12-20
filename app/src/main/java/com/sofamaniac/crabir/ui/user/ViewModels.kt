@@ -21,6 +21,7 @@ import com.sofamaniac.crabir.data.remote.dto.Timeframe
 import com.sofamaniac.crabir.data.remote.dto.user.UserDTO
 import com.sofamaniac.crabir.data.remote.reddit.RedditAPIService
 import com.sofamaniac.crabir.domain.model.Fullname
+import com.sofamaniac.crabir.domain.model.RedditAccount
 import com.sofamaniac.crabir.domain.model.votable.CommentType
 import com.sofamaniac.crabir.domain.model.votable.VotableData
 import com.sofamaniac.crabir.domain.model.votable.post.PostData
@@ -188,6 +189,8 @@ abstract class ProfileFeedViewModel<T : VotableData>(
     private val repository: FeedRepositoryCommon<ProfileFeedParams, T>,
     visitedPostsDao: VisitedPostsDao,
 ) : ViewModel(), FeedViewModelInterface<T> {
+
+    override fun setAccount(account: RedditAccount) = Unit
 
     private val _filters: MutableStateFlow<(T) -> Boolean> = MutableStateFlow { true }
     override val filters: StateFlow<(T) -> Boolean> = _filters.asStateFlow()

@@ -16,6 +16,7 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
@@ -208,6 +209,7 @@ fun MainScreen(
     ConfigureCrabirTheme {
         ConfigureSettings {
             ConfigureAccount(onAccountChange = {
+                navController.clear()
                 navController.navigate(DefaultFeedRoute)
             }) {
                 CompositionLocalProvider(
@@ -220,14 +222,14 @@ fun MainScreen(
                     SetShortcuts()
                     val entryProvider = koinEntryProvider<Route>()
                     val sceneStrategies = rememberStrategies()
-                    NavDisplay(
-                        entries = navController.state.toEntries(entryProvider),
-                        onBack = { navController.goBack() },
-                        sceneStrategies = sceneStrategies,
-                    )
-                    //                    NavigationGraph(
-                    //                        navController,
-                    //                    )
+                    SharedTransitionLayout {
+                        NavDisplay(
+                            entries = navController.state.toEntries(entryProvider),
+                            onBack = { navController.goBack() },
+                            sceneStrategies = sceneStrategies,
+                            sharedTransitionScope = this
+                        )
+                    }
                 }
             }
         }

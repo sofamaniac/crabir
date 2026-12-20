@@ -61,4 +61,8 @@ class Navigator(val state: NavigationState, val matchers: List<DeepLinkMatcher<R
         }
         return navigate(intent.data!!)
     }
+
+    fun clear() {
+        state.clear()
+    }
 }

@@ -14,6 +14,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.sofamaniac.crabir.LocalRedditAccount
 import com.sofamaniac.crabir.navigation.LocalNavController
 import com.sofamaniac.crabir.navigation.routes.MultiInfoRoute
 import com.sofamaniac.crabir.navigation.routes.PostCreatorRoute
@@ -35,13 +36,16 @@ fun MultiView(
     tabSelected: Int = 2,
 ) {
     val sort = getCommunitySort(slug)
+    val account = LocalRedditAccount.current
     val viewModel: MultiViewModel = koinViewModel<MultiViewModel>(key = slug) {
         parametersOf(
             slug,
             sort.sort,
-            sort.timeframe
+            sort.timeframe,
+            account,
         )
     }
+
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
     val scope = rememberCoroutineScope()
     val params by viewModel.params.collectAsState()

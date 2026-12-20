@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
+import com.sofamaniac.crabir.LocalRedditAccount
 import com.sofamaniac.crabir.R
 import com.sofamaniac.crabir.data.remote.reddit.HOME
 import com.sofamaniac.crabir.navigation.LocalNavController
@@ -34,12 +35,12 @@ import org.koin.core.parameter.parametersOf
 fun HomeViewer(
     modifier: Modifier = Modifier,
 ) {
+    val account = LocalRedditAccount.current
     val title = stringResource(R.string.Home)
     val initialSort = getCommunitySort(HOME)
     val viewModel: HomeViewModel = koinViewModel(key = HOME) {
-        parametersOf(initialSort.sort, initialSort.timeframe)
+        parametersOf(initialSort.sort, initialSort.timeframe, account)
     }
-
     val defaultView = getCommunityView(HOME)
     var viewEntity by remember(HOME) { mutableStateOf(defaultView) }
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())

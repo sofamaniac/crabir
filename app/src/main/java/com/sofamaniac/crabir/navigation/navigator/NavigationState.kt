@@ -68,6 +68,14 @@ class NavigationState(
     topLevelRoute: MutableState<Route>,
     val backStacks: Map<Route, NavBackStack<Route>>,
 ) {
+    fun clear() {
+        for (stack in backStacks.values) {
+            while (stack.size > 1) {
+                stack.removeAt(stack.lastIndex)
+            }
+        }
+    }
+
     var topLevelRoute: Route by topLevelRoute
     val stacksInUse: List<NavKey>
         get() = if (topLevelRoute == startRoute) {
