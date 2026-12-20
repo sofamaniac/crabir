@@ -28,7 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -92,25 +92,47 @@ class CrabirApp : Application() {
 
 
 class MainActivity : ComponentActivity() {
-    lateinit var navController: Navigator
-    lateinit var uriHandler: UriHandler
+    var navigator: Navigator? = null
+    var uriHandler: UriHandler? = null
+
+    private var pendingIntent: Intent? = null
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        handleIntent(intent)
+        if (isReady()) {
+            handleIntent(intent)
+        } else {
+            pendingIntent = intent
+        }
+    }
+
+    private fun isReady(): Boolean {
+        return navigator != null && uriHandler != null
     }
 
     private fun handleIntent(intent: Intent) {
+        if (!isReady()) {
+            pendingIntent = intent
+            return
+        }
+        val navController = navigator!!
         Log.d("MainActivity", "handleIntent: $intent")
         if (!navController.handleDeepLink(intent)) {
             intent.data?.let { uri ->
                 runCatching {
-                    uriHandler.openUri(uri.toString())
+                    uriHandler!!.openUri(uri.toString())
                 }.onFailure { e ->
                     Log.e("MainActivity", "handleIntent: failed to open uri: $uri", e)
                 }
             }
+        }
+    }
+
+    private fun processPendingIntent() {
+        pendingIntent?.let { intent ->
+            pendingIntent = null
+            handleIntent(intent)
         }
     }
 
@@ -122,7 +144,6 @@ class MainActivity : ComponentActivity() {
         VideoPlayerManager.initialize(this)
         enableEdgeToEdge()
         setContent {
-
             uriHandler = LocalUriHandler.current
             val navigationState = rememberNavigationState(
                 startRoute = DefaultFeedRoute,
@@ -135,13 +156,14 @@ class MainActivity : ComponentActivity() {
                 )
             )
             val matchers: Matchers by inject()
-            navController =
-                remember { Navigator(navigationState, matchers.matchers) }
-            setImageLoader()
-            MainScreen(navController = navController) {
+            val navController = remember { Navigator(navigationState, matchers.matchers) }
+            SideEffect {
+                navigator = navController
+                processPendingIntent()
                 keepSplashOnScreen = false
-                handleIntent(intent)
             }
+            setImageLoader()
+            MainScreen(navController = navController)
         }
     }
 }
@@ -186,7 +208,6 @@ fun setImageLoader() {
 @Composable
 fun MainScreen(
     navController: Navigator,
-    onLoad: () -> Unit,
 ) {
     val lifecycleOwner by rememberUpdatedState(LocalLifecycleOwner.current)
     DisposableEffect(lifecycleOwner) {
@@ -215,10 +236,6 @@ fun MainScreen(
                 CompositionLocalProvider(
                     LocalNavController provides navController,
                 ) {
-                    LaunchedEffect(Unit) {
-                        // App is done loading
-                        onLoad()
-                    }
                     SetShortcuts()
                     val entryProvider = koinEntryProvider<Route>()
                     val sceneStrategies = rememberStrategies()
@@ -227,7 +244,7 @@ fun MainScreen(
                             entries = navController.state.toEntries(entryProvider),
                             onBack = { navController.goBack() },
                             sceneStrategies = sceneStrategies,
-                            sharedTransitionScope = this
+                            sharedTransitionScope = this,
                         )
                     }
                 }
@@ -264,6 +281,5 @@ fun rememberStrategies(): List<SceneStrategy<Route>> {
         if (splitScreen) baseStrategies + listDetailStrategy
         else baseStrategies
     }
-    Log.d("rememberStrategies", "strategies: $strategies")
     return strategies
 }
