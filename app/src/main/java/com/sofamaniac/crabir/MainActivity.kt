@@ -93,22 +93,15 @@ class MainActivity : ComponentActivity() {
 
     private fun handleIntent(intent: Intent) {
         Log.d("MainActivity", "handleIntent: $intent")
-        navController.handleDeepLink(intent)
-        //        intent.data?.let { uri ->
-        //            //val request = NavDeepLinkRequest.Builder.fromUri(uri).build()
-        //            val request = DeepLinkRequest(uri)
-        //
-        //            runCatching {
-        //                navController.navigate(
-        //                    request = request,
-        //                    navOptions = NavOptions.Builder().setLaunchSingleTop(true).build()
-        //                )
-        //            }.recoverCatching {
-        //                uriHandler.openUri(uri.toString())
-        //            }.onFailure { e ->
-        //                Log.e("MainActivity", "handleIntent: failed to open uri: $uri", e)
-        //            }
-        //        }
+        if (!navController.handleDeepLink(intent)) {
+            intent.data?.let { uri ->
+                runCatching {
+                    uriHandler.openUri(uri.toString())
+                }.onFailure { e ->
+                    Log.e("MainActivity", "handleIntent: failed to open uri: $uri", e)
+                }
+            }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
