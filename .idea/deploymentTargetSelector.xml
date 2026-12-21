@@ -15,7 +15,7 @@
       </SelectionState>
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-12-21T00:25:56.075292279Z">
+        <DropdownSelection timestamp="2026-12-21T03:52:11.273623075Z">
           <Target type="DEFAULT_BOOT">
             <handle>
               <DeviceId pluginId="Default" identifier="serial=pegasus:46045;connection=bda88283" />

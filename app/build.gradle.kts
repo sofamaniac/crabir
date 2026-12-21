@@ -31,10 +31,10 @@ android {
     defaultConfig {
         applicationId = "com.sofamaniac.crabir"
         // Cannot run on < 26 because of formatElapsedTimeLocalized
-        minSdk = 28
+        minSdk = 26
         targetSdk = 37
-        versionCode = 13
-        versionName = "0.5.1"
+        versionCode = 14
+        versionName = "0.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -67,10 +67,10 @@ android {
             )
         }
     }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
+    //    compileOptions {
+    //        sourceCompatibility = JavaVersion.VERSION_11
+    //        targetCompatibility = JavaVersion.VERSION_11
+    //    }
 }
 
 room {
