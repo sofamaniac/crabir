@@ -177,12 +177,12 @@ class MainActivity : ComponentActivity() {
 data class CrabirUriHandler(val navController: Navigator?, val fallback: UriHandler) :
     UriHandler {
     override fun openUri(uri: String) {
-        runCatching {
-            Log.v("CrabirUriHandler", "opening: $uri")
-            navController?.navigate(uri.toUri())
-        }.recover {
-            Log.i("CrabirUriHandler", "could not open: $uri")
-            fallback.openUri(uri)
+        Log.v("CrabirUriHandler", "opening: $uri")
+        navController?.navigate(uri.toUri())?.let {
+            if (!it) {
+                Log.i("CrabirUriHandler", "could not open: $uri")
+                fallback.openUri(uri)
+            }
         }
     }
 
