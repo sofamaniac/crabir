@@ -4,7 +4,6 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.navigation3.scene.DialogSceneStrategy
 import com.sofamaniac.crabir.navigation.routes.DefaultFeedSetterRoute
-import com.sofamaniac.crabir.navigation.routes.SettingsPage
 import com.sofamaniac.crabir.navigation.routes.SettingsRoute
 import com.sofamaniac.crabir.navigation.routes.SortManagerRoute
 import com.sofamaniac.crabir.navigation.routes.ViewManagerRoute
@@ -22,6 +21,7 @@ import com.sofamaniac.crabir.settings.filters.FiltersSettingsPage
 import com.sofamaniac.crabir.settings.history.HistorySettingsPage
 import com.sofamaniac.crabir.settings.lateralMenu.LateralMenuSettingsPage
 import com.sofamaniac.crabir.settings.post.PostSettingsPage
+import com.sofamaniac.crabir.settings.theme.ThemeEditor
 import com.sofamaniac.crabir.settings.theme.ThemeSettingsPage
 import com.sofamaniac.crabir.settings.views.ViewManagerPage
 import com.sofamaniac.crabir.settings.views.ViewsSettingsPage
@@ -31,7 +31,7 @@ import org.koin.dsl.navigation3.navigation
 
 @OptIn(KoinExperimentalAPI::class, ExperimentalMaterial3AdaptiveApi::class)
 val settingsNavigationModule = module {
-    navigation<SettingsPage>(metadata = ListDetailSceneStrategy.listPane()) { route ->
+    navigation<SettingsRoute.Main>(metadata = ListDetailSceneStrategy.listPane()) { route ->
         SettingsPageAdaptive()
     }
     navigation<ViewManagerRoute>(metadata = DialogSceneStrategy.dialog()) {
@@ -85,6 +85,10 @@ val settingsNavigationModule = module {
             { navigator?.navigate(it) },
             { navigator?.goBack() }
         )
+    }
+    navigation<SettingsRoute.Theme.Editor>(metadata = ListDetailSceneStrategy.extraPane()) {
+        val navigator = LocalNavController.current
+        ThemeEditor { navigator?.goBack() }
     }
 
     navigation<SettingsRoute.General.Feeds>(metadata = ListDetailSceneStrategy.extraPane()) {
