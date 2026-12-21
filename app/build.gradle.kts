@@ -204,3 +204,4 @@ dependencies {
 
     implementation(project(":redditMarkdown"))
 }
+

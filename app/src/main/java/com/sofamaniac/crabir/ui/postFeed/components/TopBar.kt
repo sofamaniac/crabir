@@ -41,7 +41,7 @@ import com.sofamaniac.crabir.data.remote.dto.Timeframe
 import com.sofamaniac.crabir.data.remote.dto.post.Sort
 import com.sofamaniac.crabir.domain.repository.feed.FeedParams
 import com.sofamaniac.crabir.navigation.LocalNavController
-import com.sofamaniac.crabir.navigation.routes.SettingsPage
+import com.sofamaniac.crabir.navigation.routes.SettingsRoute
 import com.sofamaniac.crabir.settings.helper.ListSelector
 import com.sofamaniac.crabir.settings.theme.rememberTopAppBarColors
 import com.sofamaniac.crabir.settings.views.ViewSettings
@@ -171,7 +171,7 @@ fun TopBar(
         actions = {
             OptionMenu(
                 onPostViewClick = { showViewSelect = true },
-                onSettingsClick = { navController?.navigate(SettingsPage()) },
+                onSettingsClick = { navController?.navigate(SettingsRoute.Main) },
                 refresh = refresh,
                 onInfoClick = onInfoClick,
             )

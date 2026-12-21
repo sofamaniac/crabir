@@ -3,9 +3,6 @@ package com.sofamaniac.crabir.navigation.routes
 import kotlinx.serialization.Serializable
 
 @Serializable
-class SettingsPage(val route: SettingsRoute? = null) : Route
-
-@Serializable
 object ViewManagerRoute : Route
 
 @Serializable
@@ -20,7 +17,7 @@ sealed interface SettingsRoute : Route {
     sealed interface ExtraRoute : DetailsRoute
 
     @Serializable
-    object Main : SettingsRoute
+    object Main : SettingsRoute, TopLevelRoute
 
     @Serializable
     object Licenses : DetailsRoute

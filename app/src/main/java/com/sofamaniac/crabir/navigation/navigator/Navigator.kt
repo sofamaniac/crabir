@@ -6,23 +6,27 @@ import android.util.Log
 import androidx.navigation3.runtime.deeplink.DeepLinkMatcher
 import androidx.navigation3.runtime.deeplink.DeepLinkRequest
 import com.sofamaniac.crabir.navigation.routes.Route
+import com.sofamaniac.crabir.navigation.routes.TopLevelRoute
 
 /**
  * Handles navigation events (forward and back) by updating the navigation state.
  */
 class Navigator(val state: NavigationState, val matchers: List<DeepLinkMatcher<Route, *>>) {
+
+    val currentStack
+        get() = state.backStacks[state.topLevelRoute::class]
+            ?: error("Stack for ${state.topLevelRoute} not found")
+
     fun navigate(route: Route) {
-        if (route in state.backStacks.keys) {
+        if (route is TopLevelRoute) {
             // This is a top level route, just switch to it.
             state.topLevelRoute = route
-        } else {
-            state.backStacks[state.topLevelRoute]?.add(route)
+            currentStack.clear()
         }
+        currentStack.add(route)
     }
 
     fun goBack() {
-        val currentStack = state.backStacks[state.topLevelRoute]
-            ?: error("Stack for ${state.topLevelRoute} not found")
         val currentRoute = currentStack.last()
 
         // If we're at the base of the current route, go back to the start route stack.
@@ -44,8 +48,6 @@ class Navigator(val state: NavigationState, val matchers: List<DeepLinkMatcher<R
             return false
         }
 
-        val currentStack = state.backStacks[state.topLevelRoute]
-            ?: error("Stack for ${state.topLevelRoute} not found")
         if (clearBackStack) {
             currentStack.clear()
         }

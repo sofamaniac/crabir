@@ -23,6 +23,7 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.VerticalDragHandle
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.rememberPaneExpansionState
+import androidx.compose.material3.adaptive.navigation.BackNavigationBehavior
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -62,6 +63,8 @@ import com.sofamaniac.crabir.navigation.routes.InboxRoute
 import com.sofamaniac.crabir.navigation.routes.ProfileRoute
 import com.sofamaniac.crabir.navigation.routes.Route
 import com.sofamaniac.crabir.navigation.routes.SearchRoute
+import com.sofamaniac.crabir.navigation.routes.SettingsRoute
+import com.sofamaniac.crabir.navigation.routes.SubredditRoute
 import com.sofamaniac.crabir.navigation.routes.SubscriptionsRoute
 import com.sofamaniac.crabir.settings.ConfigureSettings
 import com.sofamaniac.crabir.settings.theme.ConfigureCrabirTheme
@@ -149,10 +152,12 @@ class MainActivity : ComponentActivity() {
                 startRoute = DefaultFeedRoute,
                 topLevelRoutes = setOf(
                     DefaultFeedRoute,
+                    SubredditRoute(""),
                     SubscriptionsRoute,
                     SearchRoute(),
                     InboxRoute,
-                    ProfileRoute("me")
+                    ProfileRoute("me"),
+                    SettingsRoute.Main,
                 )
             )
             val matchers: Matchers by inject()
@@ -260,6 +265,7 @@ fun rememberStrategies(): List<SceneStrategy<Route>> {
     val paneHandleState = rememberPaneExpansionState()
     paneHandleState.setFirstPaneProportion(0.5f)
     val listDetailStrategy = rememberListDetailSceneStrategy<Route>(
+        backNavigationBehavior = BackNavigationBehavior.PopUntilScaffoldValueChange,
         paneExpansionDragHandle = { state ->
             val interactionSource = remember { MutableInteractionSource() }
             VerticalDragHandle(

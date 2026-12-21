@@ -8,7 +8,8 @@ import com.sofamaniac.crabir.ui.user.ProfileTabs
 import kotlinx.serialization.Serializable
 
 @Serializable
-class ProfileRoute(val username: String, val tab: ProfileTabs = ProfileTabs.Overview) : Route {
+class ProfileRoute(val username: String, val tab: ProfileTabs = ProfileTabs.Overview) :
+    TopLevelRoute {
     companion object {
         val matchers: List<DeepLinkMatcher<ProfileRoute, *>> = listOf(ProfileDeepLinkMatcher())
     }

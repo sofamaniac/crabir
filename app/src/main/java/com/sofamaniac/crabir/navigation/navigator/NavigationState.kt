@@ -19,6 +19,7 @@ import androidx.navigation3.runtime.serialization.NavKeySerializer
 import androidx.savedstate.compose.serialization.serializers.MutableStateSerializer
 import com.sofamaniac.crabir.navigation.routes.Route
 import kotlinx.serialization.serializer
+import kotlin.reflect.KClass
 
 /**
  * Create a navigation state that persists config changes and process death.
@@ -36,8 +37,14 @@ fun rememberNavigationState(
         mutableStateOf(startRoute)
     }
 
-    val backStacks =
-        topLevelRoutes.associateWith { key -> rememberRouteNavBackStack(key) }
+    //    val backStacks =
+    //        topLevelRoutes.associateWith { key -> rememberRouteNavBackStack(key) }
+
+    val backStacks = topLevelRoutes
+        .distinctBy { it::class }
+        .associate { route ->
+            route::class to rememberRouteNavBackStack(route)
+        }
 
     return remember(startRoute, topLevelRoutes) {
         NavigationState(
@@ -66,7 +73,7 @@ fun rememberRouteNavBackStack(vararg elements: Route): NavBackStack<Route> {
 class NavigationState(
     val startRoute: Route,
     topLevelRoute: MutableState<Route>,
-    val backStacks: Map<Route, NavBackStack<Route>>,
+    val backStacks: Map<KClass<out Route>, NavBackStack<Route>>,
 ) {
     fun clear() {
         for (stack in backStacks.values) {
@@ -106,6 +113,6 @@ fun NavigationState.toEntries(
     }
 
     return stacksInUse
-        .flatMap { decoratedEntries[it] ?: emptyList() }
+        .flatMap { decoratedEntries[it::class] ?: emptyList() }
         .toMutableStateList()
 }

@@ -16,7 +16,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.sofamaniac.crabir.R
 import com.sofamaniac.crabir.navigation.LocalNavController
-import com.sofamaniac.crabir.navigation.routes.SettingsPage
 import com.sofamaniac.crabir.navigation.routes.SettingsRoute
 
 @Composable
@@ -47,8 +46,12 @@ fun MoreOptionsMenu(
                 onClick = goToCommunityInfo
             )
             DropdownMenuItem(text = { Text(stringResource(R.string.settings)) }, onClick = {
+                // Switch to correct top level before navigating to the comments setting page
                 navController?.navigate(
-                    SettingsPage(SettingsRoute.General.Comments)
+                    SettingsRoute.General.Main
+                )
+                navController?.navigate(
+                    SettingsRoute.General.Comments
                 )
             })
         }

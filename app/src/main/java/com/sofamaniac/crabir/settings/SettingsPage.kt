@@ -1,6 +1,7 @@
 package com.sofamaniac.crabir.settings
 
 import android.annotation.SuppressLint
+import android.util.Log
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -26,9 +27,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
@@ -125,7 +124,13 @@ fun constructSettingsItems(): List<SettingsPageItem> {
 fun SettingsPageAdaptive() {
     val settingsItems = constructSettingsItems()
     val navigator = LocalNavController.current
-    var selected by remember { mutableStateOf<SettingsRoute>(SettingsRoute.General.Main) }
+    val selected =
+        remember(navigator?.state) {
+            Log.d("SettingsPageAdaptive", "updating selected")
+            navigator?.currentStack?.findLast { it is SettingsRoute.General }
+        }
+
+
     Surface(modifier = Modifier.fillMaxSize()) {
         Scaffold(
             topBar = {
@@ -148,7 +153,6 @@ fun SettingsPageAdaptive() {
                         content = { Text(stringResource(item.title)) },
                         onClick = {
                             navigator?.navigate(item.route)
-                            selected = item.route
                         }
                     )
                 }

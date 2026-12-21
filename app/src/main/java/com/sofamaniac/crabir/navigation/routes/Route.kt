@@ -5,3 +5,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 sealed interface Route : NavKey
+
+@Serializable
+sealed interface TopLevelRoute : Route

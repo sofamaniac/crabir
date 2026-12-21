@@ -54,7 +54,7 @@ val subredditNavigationModule = module {
             multi.name
         )
     }
-    navigation<SubredditInfoRoute> { route ->
+    navigation<SubredditInfoRoute>(metadata = ListDetailSceneStrategy.detailPane()) { route ->
         SubredditInfoViewScaffold(route.subreddit)
     }
 

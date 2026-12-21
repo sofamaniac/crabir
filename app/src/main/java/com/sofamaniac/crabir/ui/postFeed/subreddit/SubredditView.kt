@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.adaptive.navigation3.LocalListDetailSceneScope
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.rememberTopAppBarState
@@ -165,9 +166,13 @@ private fun SubredditScaffold(
         }
     }
     val navigator = LocalNavController.current
-    LaunchedEffect(Unit) {
-        if (feedInfo != null) {
-            navigator?.navigate(SubredditInfoRoute(feedInfo.displayNamePrefixed))
+    val listDetailState = LocalListDetailSceneScope.current
+    LaunchedEffect(listDetailState) {
+        // when the feed info are ready and if the layout show multiple panels
+        // and if nothing is shown in the detail panel,
+        // then open the feed info in the right panel
+        if (feedInfo != null && listDetailState != null && navigator?.currentStack?.size == 1) {
+            navigator.navigate(SubredditInfoRoute(feedInfo.displayNamePrefixed))
         }
     }
 

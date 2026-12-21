@@ -7,17 +7,17 @@ import com.sofamaniac.crabir.prefix
 import kotlinx.serialization.Serializable
 
 @Serializable
-object HomeRoute : Route
+object HomeRoute : TopLevelRoute
 
 @Serializable
-object DefaultFeedRoute : Route
+object DefaultFeedRoute : TopLevelRoute
 
 @Serializable
-object SubscriptionsRoute : Route
+object SubscriptionsRoute : TopLevelRoute
 
 @Serializable
 class SearchRoute(val subreddit: String = "", val flair: String = "", val initialTab: Int? = null) :
-    Route {
+    TopLevelRoute {
     companion object {
         const val URL = "crabir://search"
         val matcher = listOf(UriDeepLinkMatcher(DeepLinkUri("crabir://search"), serializer()))
@@ -25,16 +25,16 @@ class SearchRoute(val subreddit: String = "", val flair: String = "", val initia
 }
 
 @Serializable
-object InboxRoute : Route
+object InboxRoute : TopLevelRoute
 
 @Serializable
-object HistoryRoute : Route
+object HistoryRoute : TopLevelRoute
 
 @Serializable
 /**
  * @param subreddit the prefixed display name of the subreddit
  */
-class SubredditRoute private constructor(val subreddit: String) : Route {
+class SubredditRoute private constructor(val subreddit: String) : TopLevelRoute {
 
     companion object {
 
