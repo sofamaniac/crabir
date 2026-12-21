@@ -139,10 +139,10 @@ fun DrawerContent(
                 viewModel,
                 expanded = selectingAccount
             ) { id ->
+                viewModel.setActiveAccount(id)
+                viewModel.toggleSelectAccount()
                 coroutineScope.launch {
-                    viewModel.setActiveAccount(id)
                     drawerState.close()
-                    viewModel.toggleSelectAccount()
                 }
             }
         },
