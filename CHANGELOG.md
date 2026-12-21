@@ -1,3 +1,178 @@
+## [0.6] - 2026-12-21
+
+### 🚀 Features
+
+- Feed settings
+- It is now possible to change the cliend id
+- Multi right side menu
+- Thread more options actions
+- Edit post self text
+- Edit comment text
+- History settings
+- Show saved drafts
+- Save draft when exiting post creator
+- Delete drafts
+- Add default client id
+- Highlight new comments in thread
+- Filter saved on comments / posts
+- Present default subreddits to anonymous users
+- Download galleries
+- Change download location
+- Download every page of a gallery
+- *(ui)* Adaptive layout for settings screen
+- *(ui)* Adaptive layout for feeds
+- Ability to change default feed
+- *(UI)* Better tablet mode
+- Indicate when a post was removed
+- Add buttons in thread to navigate between top level comments
+- *(ui)* Better video progress bar
+- Filter history by account
+- Add feed to multi
+- Access subreddits' wiki
+
+### 🐛 Bug Fixes
+
+- Open imgur image in app
+- Show NSFW icon
+- Show NSFW icon
+- Translations
+- Videos in comments
+- Hardcoded strings
+- Multi initial load
+- Missing translation in profile
+- Selftext position in crosspost view
+- Missing buttons in drawer
+- Change post flair
+- Missing icons for admin posts & archived posts
+- Small typo in strings & remove unused strings
+- Predictive back animation
+- Remove hardcoded strings
+- Better color picker
+- Better community icon
+- Setting header background
+- Comments
+- Missing reply to post button
+- Crash when clicking on subreddit link in comment / post
+- Missing translation for timeframes
+- Colors of certain icons and of top bars
+- Better search screen
+- Crash on user profile
+- Missing icons
+- Incorrect padding on post buttons
+- Padding in filters
+- Missing translations
+- Comments not properly loading
+- Preferred comment sort setting
+- Remove space between settings item
+- Comment bottom row
+- Properly navigate to user profile when clicking on user subreddit
+- App not remembering route
+- Navigation
+- Alignement in feed top bar
+- Background color of post editor
+- Crash when selecting community to crosspost to
+- Subscriptions tab
+- Crosspost not created with correct account
+- Image error placeholder
+- *(a11y)* Feed top bar traversal order
+- *(i18n)* Missing translations
+- *(inbox)* Loading inbox crash the app
+- *(theme)* More consistent colors
+- *(inbox)* Missing option button
+- Don't highlight new comments in new threads
+- Subreddit view space underneath tab bar
+- Ask user to log in before going to profile
+- Do not show buttons that require to be logged in in drawer when the user is anonymous
+- Subreddit sort being saved when it should not
+- Spacing sort & view managers
+- Slightly better download button
+- Group download notifications
+- Avoid duplicate home screen after switching account
+- *(ui)* Thumbnail size and spacing
+- *(ui)* Set number of columns per feed
+- On first startup loading posts would not work
+- Cannot create post from home feed
+- Cannot navigate to post from profile tabs
+- App crash when there is 0 upvote and downvote on votable
+- App stuck loading when opening user subreddit
+- Make community non-clickable in subreddit
+- Comments not properly parsed and displayed
+- Highlighting new comments
+- Forgot to add download icons to tree
+- Prevent trying to create reply to locked post/comment
+- Add icons to in post and comment headers
+- Change settings to use dialog instead of dropdown menus
+- Downloading video no longer tries to download mpd files
+- Avoid `FlowRow` in richtext if possible
+- Correct depth when loading more comments
+- Post & crosspost creator
+- Remove successives spaces from comments & post bodies
+- *(ui)* Avoid double space in comments and posts body
+- *(ui)* Fix fullscreen button colors
+- *(ui)* Better fullscreen video controls
+- *(ui)* Better fullscreen video controls
+- History account filter
+- Missing user agent in requests
+- Sub/unsub from subreddit
+- 403 when using anonymous account
+- Hide logout button while anonymous
+- Remove connected accounts when changing client id
+- Subscription not clickable
+- Better default colors
+- Change theme colors when themes follows system
+- Could not set timeframe in post search
+- *(i18n)* Remove hardcoded strings for subscribe button
+- Loading more comments could crash the app
+- Fallback to browser to if intent is not handled
+- Properly refresh when switching accounts
+- App sometime failing to resume activity
+- Forgot to add the theme editor route
+- Drawer stays open for too long when switching account
+- Video player progress bar feels more responsive now
+- Incorrect default values for post title and content colors
+- Issue in navigation
+- External link not opening
+
+### 💼 Other
+
+- Add lint to detect hardcoded strings in `Text`
+- Missing translations
+
+### 🚜 Refactor
+
+- Richtext.kt
+- Switch api return type to result
+- Simplified thread view model
+- Account manager
+- Move NavigationGraph to its own file
+- Thread repository
+- Creating OptionMenu composable for feeds
+- List item
+- Repositories
+- Monadic error handling in reddit auth
+- Change created and createdUtc to be Instants
+- Moving things around
+- Move routes in navigation package
+- Rename all snake case variables to camel case in Comment.kt
+- Rename all snake case variables to camel case in RedditAuthApi.kt
+- Match filename to top level declaration
+- Changing how subreddits info are displayed
+- Move hardcoded values to resources
+- Changing how subreddits info are displayed
+- Code cleanup
+- In history, save account's fullname which visited the post
+- Code cleanup
+- Account management
+- Post & comment header
+- Changed how comments are handled
+- Refactor comments
+- Make CommentsRepository.kt scoped to the view model
+- Create only 1 view model for thread screen
+- Return type of reddit's api
+- Small change in search parameters
+- Profile view models
+- Migrate to navigation 3
+- Use navigation3 to display ListDetails scaffolds
 ## [0.6.1] - 2026-08-24
 
 ### 🚀 Features
