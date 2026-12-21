@@ -73,7 +73,7 @@ private fun ProgressSlider(
             steps = 0,
             trackRange = 0f..1f
         )
-        LaunchedEffect(currentPositionProgress) {
+        LaunchedEffect(currentPositionProgress, seekPosition) {
             state.value = if (isDragging) seekPosition else currentPositionProgress
         }
         Slider(
